@@ -99,6 +99,9 @@ body:has(#sheet.open) main{padding-bottom:65vh}
 #bqBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 #bq{flex:1 1 220px;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 #bq:focus{outline:2px solid var(--acc);outline-offset:1px}
+#rngBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}#rngBar[hidden]{display:none}
+#rngBar input{width:4.6em;font-size:16px;padding:8px 6px;text-align:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+#rngBar input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .grp{font-size:16px;margin:14px 0 2px;padding:6px 10px;border-left:4px solid var(--acc);background:var(--card);border-radius:6px}
 .it.reading{border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(255,140,0,.25)}
 .fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px;white-space:nowrap}
@@ -234,6 +237,8 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
     <button class="b2" id="wlBtn" aria-pressed="false">用意された単語リストを追加</button>
   </div>
   <div class="seg" id="srcBar" role="group" aria-label="単語の入手元"></div>
+  <div id="rngBar" hidden><span class="st" style="margin:0">番号：</span><input type="text" id="rgA" inputmode="numeric" placeholder="1" aria-label="何番から" autocomplete="off"><span class="st" style="margin:0">～</span><input type="text" id="rgB" inputmode="numeric" placeholder="1900" aria-label="何番まで" autocomplete="off"><span class="st" style="margin:0">番</span>
+    <button class="b2" id="rgPrev">◀ 前の範囲</button><button class="b2" id="rgNext">次の範囲 ▶</button><button class="b2" id="rgX">番号の指定をやめる</button><span class="st" id="rgN" style="margin:0"></span></div>
   <div id="wlBox" hidden></div>
   <div id="bqBar"><input type="search" id="bq" placeholder="🔍 単語帳を検索（英語でも日本語でも）" aria-label="単語帳を検索" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b2" id="bqX" hidden>クリア</button><span class="st" id="bqN"></span></div>
   <div class="seg" id="sortBar" role="group" aria-label="並べ替え"><span class="st" style="margin:0;align-self:center">並べ替え：</span>
@@ -1194,7 +1199,13 @@ var bQ="";
 const impName=v=>String(v.src||"").replace(/\s*No\.?\s*\d+.*$/i,"").trim()||v.tag||"インポートした単語";
 const srcKeys=v=>{const k=new Set();[v.list,...(v.also||[])].forEach(l=>{if(l)k.add(WL[l]?"wl":"imp:"+l)});if(v.srcId||!v.list)k.add("art");return [...k]};
 var bSrc=readLS(KEY+":bsrc","all");
-const inSrc=v=>bSrc==="all"||srcKeys(v).includes(bSrc);
+/* 导入的词按编号选范围（比如 Target1900 只看第 500～550 个）。编号取自 src「No.n」或释义开头的【n】 */
+const wNo=v=>{if(!v)return 0;if(v.no)return v.no;const m=String(v.src||"").match(/No\.?\s*(\d+)/i)||String(v.zh||v.ja||"").match(/^【(\d+)】/);return m?+m[1]:0};
+var bRng=readLS(KEY+":brng",{a:"",b:""});
+const rngOn=()=>bSrc.startsWith("imp:")&&(bRng.a!==""||bRng.b!=="");
+const inRng=v=>{if(!rngOn())return true;const n=wNo(v);return !!n&&(bRng.a===""||n>=+bRng.a)&&(bRng.b===""||n<=+bRng.b)};
+const inSrc=v=>(bSrc==="all"||srcKeys(v).includes(bSrc))&&inRng(v);
+const setRng=(a,b)=>{bRng={a:String(a),b:String(b)};try{localStorage.setItem(KEY+":brng",JSON.stringify(bRng))}catch(e){};arStop();renderBook()};
 const setSrc=s=>{bSrc=s;try{localStorage.setItem(KEY+":bsrc",JSON.stringify(s))}catch(e){}};
 const renderSrc=every=>{const n={all:every.length,art:0,wl:0},imp=new Map();
   every.forEach(([,v])=>srcKeys(v).forEach(k=>{if(k.startsWith("imp:")){if(!imp.has(k))imp.set(k,{n:0,name:""});const x=imp.get(k);x.n++;
@@ -1210,14 +1221,20 @@ const delImp=id=>{for(const[w,v]of Object.entries(S.book)){
     if(v.also){v.also=v.also.filter(l=>l!==id);if(!v.also.length)delete v.also}
     if(v.list!==id)continue;
     if(v.also&&v.also.length){v.list=v.also.shift();if(!v.also.length)delete v.also} // 还属于别的词表：留下
-    else if(v.srcId){["list","zh","ja","sentJa","ipa","src","tag"].forEach(k=>delete v[k])} // 文章里也加过的词，留下文章那一份
+    else if(v.srcId){["list","zh","ja","sentJa","ipa","src","tag","no"].forEach(k=>delete v[k])} // 文章里也加过的词，留下文章那一份
     else delete S.book[w]}
   setSrc("all");save();refresh();toast("このインポート分を削除しました")};
 const renderBook=()=>{
   const every=Object.entries(S.book);
   $("nBook").textContent=every.length?`(${every.length})`:"";
   renderSrc(every);
+  const nos=bSrc.startsWith("imp:")?every.filter(([,v])=>srcKeys(v).includes(bSrc)).map(([,v])=>wNo(v)).filter(Boolean):[];
+  $("rngBar").hidden=!nos.length;
+  if(nos.length){const mx=Math.max(...nos);$("rgB").placeholder=String(mx);$("rgA").placeholder=String(Math.min(...nos));
+    if(document.activeElement!==$("rgA"))$("rgA").value=bRng.a;if(document.activeElement!==$("rgB"))$("rgB").value=bRng.b;
+    $("rgX").hidden=$("rgPrev").hidden=$("rgNext").hidden=!rngOn()}
   const all=every.filter(([,v])=>inSrc(v));const done=all.filter(([,v])=>v.ms).length; // 只算当前来源里的词
+  $("rgN").textContent=rngOn()?`この範囲に ${all.length} 語`:"";
   document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
   document.querySelector('[data-f="todo"]').textContent=`まだ覚えていない ${all.length-done}`;
   document.querySelector('[data-f="done"]').textContent=`覚えた ${done}`;
@@ -1248,6 +1265,12 @@ const renderBook=()=>{
 let bSort=readLS(KEY+":bs","time");
 $("bq").addEventListener("input",e=>{bQ=e.target.value;arStop();renderBook()});
 $("bqX").onclick=()=>{bQ="";$("bq").value="";arStop();renderBook();$("bq").focus()};
+["rgA","rgB"].forEach(id=>$(id).addEventListener("input",()=>setRng($("rgA").value.replace(/\D/g,""),$("rgB").value.replace(/\D/g,""))));
+// 前一段 / 后一段：保持同样的个数往前或往后移（比如 500～550 → 551～601）
+const rgMove=d=>{const a=+bRng.a||0,b=+bRng.b||0;if(!a||!b||b<a){toast("先に「何番から何番まで」を入力してください");return}
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  const w=b-a+1;let na=d>0?b+1:Math.max(1,a-w);setRng(na,na+w-1);window.scrollTo(0,$("tab-book").offsetTop)};
+$("rgPrev").onclick=()=>rgMove(-1);$("rgNext").onclick=()=>rgMove(1);$("rgX").onclick=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setRng("","")};
 // 按中文意思里的关键词大致分类（离线判断，不一定百分之百准）
 const CATS=[
  ["パソコンとネット","ファイル|プログラム|ソフト|サイト|ネット|ウェブ|コード|コマンド|パソコン|コンピューター|データ|サーバー|インストール|ダウンロード|アップロード|アカウント|パスワード|ログイン|アプリ|バージョン|リポジトリ|ブランチ|設定|システム|ターミナル|ブラウザー|モデル|プログラミング|実行|編集|削除|保存|画面|ボタン|記憶装置|機器|機能|ユーザー|権限|許可|プラグイン|ツール|テスト|エラー|更新|同期|リンク|メール|入力|出力|電子|通信|技術"],
@@ -1696,7 +1719,8 @@ $("expCopy").onclick=async()=>{try{await navigator.clipboard.writeText(dump());t
 const mergeData=d=>{
   S.level=S.level||d.level||0;Object.assign(S.known,d.known||{});Object.assign(S.forced,d.forced||{});
   // 已经有、而且比较新的词不覆盖，但也算进这批导入里
-  for(const[w,v]of Object.entries(d.book||{})){const L=S.book[w];if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list]}
+  for(const[w,v]of Object.entries(d.book||{})){const L=S.book[w];if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list];
+    if(L&&v&&wNo(v)&&!wNo(L))L.no=wNo(v)} // 已有的词也记下导入里的编号，选编号范围时用
   for(const[w,v]of Object.entries(d.book||{}))if((DM.has(w)||(v&&(v.zh||v.ja)))&&(!S.book[w]||(v.added||0)>(S.book[w].added||0)||v.ms)){const L=S.book[w];S.book[w]=Object.assign({},L,v,{ms:!!((L&&L.ms)||v.ms),added:Math.min((L&&L.added)||v.added||Date.now(),v.added||Date.now())});
     // 原来已经属于别的词表的词，导入后两边都算（不会从原来的词表里消失）
     const al=[...new Set([...((L&&L.also)||[]),...(v.also||[]),...(L&&L.list&&L.list!==v.list?[L.list]:[])])].filter(l=>l&&l!==S.book[w].list);if(al.length)S.book[w].also=al}
