@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>読んで覚える英単語</title>
+<meta name="description" content="英語の文章を貼り付けると、あなたのレベルに合わせて知らない単語を見つけ、単語リストと単語帳を作ります。オフラインでも使えます。">
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="読んで覚える">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../readvocab/icon-192.png">
+<link rel="apple-touch-icon" href="../readvocab/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sub:light-dark(#4d5f78,#9fb0c6);--line:light-dark(#dfe7f0,#1f3148);--sky:light-dark(#4fb3e8,#1d5f86);--hl:light-dark(#fff176,#6b5a00);--hlOn:light-dark(#ffb74d,#b3561a);--acc:#ff7a1a;--ok:#2e7d4f;--card:light-dark(#f5f9fd,#111f33)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 0}
+.top .row1{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:960px;margin:0 auto}
+.top h1{font-size:22px;margin:0;font-weight:700}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lvbtn{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font-size:14px}
+.tabs{display:flex;gap:4px;max-width:960px;margin:10px auto 0;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;cursor:pointer;font-size:15px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs .n{font-weight:400;font-size:13px;opacity:.8}
+main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+[hidden]{display:none!important}
+h2{font-size:20px;margin:0 0 10px}
+.st{color:var(--sub);font-size:14px;margin:0 0 12px}
+textarea{width:100%;min-height:220px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;line-height:1.6;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.b1,.b2{min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;font-size:15px}
+.b1{background:var(--acc);border:2px solid var(--acc);color:#fff;font-weight:600}
+.b2{background:transparent;border:2px solid var(--line)}
+.b2[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 14px;background:var(--card);border-radius:12px;margin:12px 0;font-size:14px}
+.stat b{font-size:18px}
+.t{cursor:pointer;border-radius:4px}
+.t:hover{background:var(--line)}
+.t.nw{background:var(--hl);font-weight:600;padding:0 2px}
+.t.bk{background:var(--hlOn);color:#fff;font-weight:600;padding:0 2px}
+.t.sel{outline:2px solid var(--acc)}
+.t.ph{text-decoration:underline dotted var(--acc) 2px;text-underline-offset:5px}
+.t.phb{text-decoration-style:solid}
+mark.zhl{background:light-dark(#b9efc4,#1e6b34);color:inherit;font-weight:700;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px light-dark(#3cb05a,#4fd17a)}
+.shTr{margin:-4px 0 10px;font-size:16px;line-height:1.7}
+body:has(#sheet.open) main{padding-bottom:65vh}
+.phbox{margin:10px 0;padding:10px 12px;border:1px dashed var(--acc);border-radius:12px}
+.phbox .hd2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paras{display:grid;gap:14px}
+.pr{display:grid;gap:6px 22px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;position:relative}
+.pr .en{font-size:18px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:40px}
+.pr .zh{font-size:16px;line-height:1.8;color:var(--sub)}
+.pr .zh.wait{font-style:italic;opacity:.7}
+.pr .say{position:absolute;top:8px;right:8px;width:36px;height:36px}
+.lay-lr .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lay-lr .pr .zh{border-left:2px solid var(--line);padding-left:16px;padding-right:40px}
+.lay-lr .pr .en{padding-right:0}
+.lay-tb .pr .zh{border-top:1px dashed var(--line);padding-top:8px}
+.lay-en .pr .zh{display:none}
+.trbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:14px;color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--sub);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.hist{display:grid;gap:6px;margin-top:10px}
+.hist div{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:10px}
+.hist .ti{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist small{color:var(--sub)}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px 10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px}
+.it.in{border-color:var(--acc);background:light-dark(#fff6ee,#2a1d12)}
+.it.ms{opacity:.75}
+.it .w{font-size:18px;font-weight:700}
+.ipa{color:var(--sub);font-size:14px;margin-left:6px;font-family:"Lucida Sans Unicode","Segoe UI","Noto Sans",sans-serif}
+.lv{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:var(--line);color:var(--sub);margin-left:6px;vertical-align:2px}
+.mean{font-size:15px}
+.jnote{font-size:13px;color:var(--sub);white-space:pre-line;margin:4px 0;line-height:1.6}
+.mean.hide,.zhs.hide,.jnote.hide{color:transparent;background:var(--line);border-radius:6px;cursor:pointer;user-select:none}
+.wl{display:grid;gap:10px;padding:14px;border:2px solid var(--acc);border-radius:14px;margin-bottom:12px;background:var(--card)}
+.wl h3{margin:0;font-size:18px}
+.wl p{margin:0}
+.sent{font-size:14px;color:var(--sub);margin-top:4px}
+.sent b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--sub);cursor:pointer;font-size:13px;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pick{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.pick input{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--sub);border-radius:6px;cursor:pointer;display:grid;place-items:center;background:var(--bg)}
+.pick input:checked{background:var(--acc);border-color:var(--acc)}
+.pick input:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.say{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.say svg{width:20px;height:20px}
+.say.playing{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{padding:26px;border:2px dashed var(--line);border-radius:12px;color:var(--sub);text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#pkN{margin:0;align-self:center;padding:0 4px}
+#tab-book:has(#rev:not([hidden])) :is(#pickBar,#tbl,#sortBar,#bqBar){display:none}
+#bqBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#bq{flex:1 1 220px;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+#bq:focus{outline:2px solid var(--acc);outline-offset:1px}
+.grp{font-size:16px;margin:14px 0 2px;padding:6px 10px;border-left:4px solid var(--acc);background:var(--card);border-radius:6px}
+.it.reading{border:2px solid var(--acc);box-shadow:0 0 0 3px rgba(255,140,0,.25)}
+.fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px;white-space:nowrap}
+.fbar[hidden]{display:none}
+#arBar{flex-direction:column;border-radius:18px;gap:6px}
+.arRow{display:flex;gap:8px;align-items:center}
+.fbar button.gray{background:#666}
+.fbar button.sm{min-height:34px;padding:0 12px;background:transparent;border:1px solid var(--bg);color:var(--bg)}
+.fbar button.sm[aria-pressed="true"]{background:var(--acc);border-color:var(--acc)}
+body:has(.fbar:not([hidden])) main{padding-bottom:90px}
+.fbar button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-size:15px;cursor:pointer}
+.grp small{font-weight:400;color:var(--sub);margin-left:8px;font-size:13px}
+.lc,.rc{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;align-self:stretch}
+.goArt{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:12px;line-height:1.1;padding:0}
+.t.flash{animation:fl 1.6s ease 2}
+@keyframes fl{0%,100%{background:transparent}50%{background:var(--acc);color:#fff}}
+#tbl{overflow-x:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
+#tbl table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+#tbl th,#tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#tbl th{background:var(--ink);color:var(--bg);white-space:nowrap}
+#tbl td .say{width:34px;height:34px}
+#tbl .tw{font-weight:700;white-space:nowrap}
+#tbl td.ipa{white-space:nowrap}
+#tbl .tb{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:16px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}
+.sheet.open{transform:none;visibility:visible}
+.sheet .in{max-width:720px;margin:0 auto}
+.sheet .hd{display:flex;align-items:center;gap:10px}
+.sheet .w{font-size:24px;font-weight:700}
+.sheet .x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px}
+.opt{display:grid;gap:8px}
+.opt label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:48px}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.opt small{color:var(--sub);display:block}
+.box{padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.cardq{max-width:560px;margin:10px auto;padding:22px;border:2px solid var(--line);border-radius:18px;text-align:center}
+.cardq .w{font-size:32px;font-weight:700}
+.cardq .mean{font-size:18px;margin:14px 0;min-height:30px}
+.cardq .sent{font-size:16px}
+.cardq .btns{justify-content:center}
+.form{display:grid;gap:10px;max-width:420px}
+.form input{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.err{color:#c62828;font-size:14px;min-height:20px}
+.sync{font-size:14px;color:var(--sub)}
+.sync.ok{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.crop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:10px}
+.crop[hidden]{display:none}
+.cropIn{background:var(--bg);border-radius:14px;padding:12px;max-width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.cropIn .st{margin:0 0 8px;text-align:center}
+.cropWrap{position:relative;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#cropCv{max-width:calc(100vw - 44px);max-height:62vh;touch-action:none;cursor:crosshair}
+#cropBox{position:absolute;border:3px solid var(--acc);background:rgba(255,140,0,.15);pointer-events:none;display:none}
+.cropIn .btns{margin:10px 0 0;justify-content:center}
+@media(prefers-reduced-motion:reduce){.sheet,.toast{transition:none}}
+@media(max-width:600px){.pr .en{font-size:17px}.pr{padding:10px}.lay-lr .pr{gap:6px 12px}.lay-lr .pr .zh{padding-left:10px;font-size:15px}.tabs button{padding:0 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row1"><h1>読んで覚える英単語</h1><div class="hbtns"><button class="lvbtn" id="acctBtn" hidden>未ログイン</button><button class="lvbtn" id="lvbtn">レベル：—</button></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="read" aria-selected="true">文章</button>
+    <button role="tab" data-tab="list" aria-selected="false">単語リスト <span class="n" id="nList"></span></button>
+    <button role="tab" data-tab="book" aria-selected="false">単語帳 <span class="n" id="nBook"></span></button>
+    <button role="tab" data-tab="set" aria-selected="false">設定</button>
+  </nav>
+</header>
+
+<main>
+<section id="tab-read">
+  <div id="editor">
+    <h2>英語の文章を貼り付ける</h2>
+    <p class="st">読みたい英文を下に貼り付けて「知らない単語を探す」を押してください。あなたのレベルに合わせて知らない単語に印を付け、単語リストを作ります。</p>
+    <textarea id="txt" placeholder="ここに英語の文章を貼り付けてください…（下の「📷 撮影 / 画像を選ぶ」で、写真から英文を読み取ることもできます）" spellcheck="false"></textarea>
+    <input type="file" id="ocrFile" accept="image/*" hidden>
+    <p class="st" id="ocrSt" role="status" hidden style="margin:8px 0 0"></p>
+    <div class="crop" id="crop" hidden role="dialog" aria-label="読み取る英文を囲む">
+      <div class="cropIn">
+        <p class="st">写真の上を指でなぞって、読み取りたい英文を枠で囲んでください。<br>正確に囲むほど、よく読み取れます（日本語・絵・ほかのページは入れないでください）。</p>
+        <div class="cropWrap"><canvas id="cropCv"></canvas><div id="cropBox"></div></div>
+        <div class="btns"><button class="b1" id="cropGo">枠の中の英文を読み取る</button><button class="b2" id="cropAll">写真全体を読み取る</button><button class="b2" id="cropX">キャンセル</button></div>
+      </div>
+    </div>
+    <details id="zhBox"><summary id="zhSum" style="cursor:pointer;min-height:44px;display:flex;align-items:center">（任意）日本語訳を自分で貼り付ける</summary>
+      <p class="st" id="zhHint">空のままなら自動で翻訳します。自分で貼り付ける場合は、英文と日本語訳の段落を1対1で対応させてください（1段落1行）。</p>
+      <textarea id="zhTxt" style="min-height:140px" placeholder="ここに日本語訳を貼り付けてください…"></textarea>
+    </details>
+    <div class="btns">
+      <button class="b1" id="go">知らない単語を探す</button>
+      <button class="b2" id="ocrBtn">📷 撮影 / 画像を選ぶ</button>
+      <button class="b2" id="paste">クリップボードから貼り付け</button>
+      <button class="b2" id="clear">消去</button>
+      <button class="b2" id="demo">サンプルを試す</button>
+    </div>
+  </div>
+  <div id="reader" hidden>
+    <div class="btns"><button class="b2" id="edit">← 別の文章 / 修正</button><button class="b1" id="toList">単語リストを見る</button></div>
+    <div class="stat" id="stat"></div>
+    <div class="seg" role="group" aria-label="表示方法"><button class="b2" data-lay="lr">左右に並べる</button><button class="b2" data-lay="tb">上下に並べる</button><button class="b2" data-lay="en">英語だけ</button></div>
+    <div class="trbar" id="trbar"></div>
+    <div class="legend"><span><i style="background:var(--hl)"></i>知らない単語</span><span><i style="background:var(--hlOn)"></i>単語帳にある</span><span class="t ph" style="cursor:default">熟語</span><span><mark class="zhl">緑</mark>＝押した単語が訳文のどこにあたるか</span><span>文章の単語を押すと、発音して意味を表示します</span></div>
+    <div class="paras" id="read"></div>
+  </div>
+  <h2 style="margin-top:28px">最近の文章</h2>
+  <div class="hist" id="hist"></div>
+</section>
+
+<section id="tab-list" hidden>
+  <h2>単語リスト</h2>
+  <p class="st" id="listInfo">まず「文章」に英文を貼り付けてください。</p>
+  <div class="seg" id="listCtl" hidden>
+    <button class="b2" id="sortOrd" aria-pressed="true">出てきた順</button>
+    <button class="b2" id="sortHard" aria-pressed="false">難しい順</button>
+    <button class="b2" id="addAll">全部を単語帳に入れる</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="tab-book" hidden>
+  <h2>わたしの単語帳</h2>
+  <div class="seg">
+    <button class="b2" data-f="todo" aria-pressed="true">まだ覚えていない</button>
+    <button class="b2" data-f="done" aria-pressed="false">覚えた</button>
+    <button class="b2" data-f="all" aria-pressed="false">すべて</button>
+    <button class="b2" id="quiz" aria-pressed="false">日本語を隠す</button>
+    <button class="b1" id="review">復習を始める</button>
+    <button class="b2" id="arBtn" aria-pressed="false">▶ 自動読み上げ</button>
+    <button class="b2" id="arLockBtn" aria-pressed="false" title="ネットの音声で読み上げます。画面をロックしても続けて読める場合があります（ネット接続が必要）">🔒 ロック画面モード</button>
+    <button class="b2" id="wakeBtn" aria-pressed="false" title="オンにすると、このアプリを使っている間は画面が暗くならず、ロックもされません">☀ 画面をつけたまま</button>
+    <button class="b2" id="wlBtn" aria-pressed="false">用意された単語リストを追加</button>
+  </div>
+  <div class="seg" id="srcBar" role="group" aria-label="単語の入手元"></div>
+  <div id="wlBox" hidden></div>
+  <div id="bqBar"><input type="search" id="bq" placeholder="🔍 単語帳を検索（英語でも日本語でも）" aria-label="単語帳を検索" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b2" id="bqX" hidden>クリア</button><span class="st" id="bqN"></span></div>
+  <div class="seg" id="sortBar" role="group" aria-label="並べ替え"><span class="st" style="margin:0;align-self:center">並べ替え：</span>
+    <button class="b2" data-bs="time" aria-pressed="true">追加した順</button>
+    <button class="b2" data-bs="abc" aria-pressed="false">ABC順</button>
+    <button class="b2" data-bs="cat" aria-pressed="false">ジャンル別</button>
+  </div>
+  <div class="seg" id="pickBar">
+    <button class="b2" id="pkAll">すべて選択</button>
+    <button class="b2" id="pkNone">選択解除</button>
+    <span class="st" id="pkN"></span>
+    <button class="b1" id="xlsx">表に書き出す</button>
+    <button class="b2" id="pkView" aria-pressed="false">表のプレビュー</button>
+  </div>
+  <div id="tbl" hidden></div>
+  <div class="list" id="book"></div>
+  <div id="rev" hidden></div>
+</section>
+<div class="fbar" id="arBar" hidden><div class="arRow"><span id="arInfo"></span><button id="arPause">⏸ 一時停止</button><button id="arStop" class="gray">■ 停止</button></div>
+  <div class="arRow">ゆっくり：<button class="sm" data-arslow="0.6">遅い</button><button class="sm" data-arslow="0.45">もっと遅い</button><button class="sm" data-arslow="0.3">一番遅い</button></div></div>
+<div class="fbar" id="backBar" hidden><button id="backBook">← 単語帳に戻る</button></div>
+
+<section id="tab-set" hidden>
+  <div class="box" id="acctBox" hidden>
+    <h2>アカウントと同期</h2>
+    <div id="acct"></div>
+  </div>
+  <div class="box">
+    <h2>わたしの英語レベル</h2>
+    <p class="st">このレベルを超える単語を「知らない単語」として扱います。知っている単語は「知ってる」を押すと覚えるので、使うほど正確になります。</p>
+    <div class="opt" id="levels"></div>
+  </div>
+  <div class="box">
+    <h2>自動翻訳</h2>
+    <p class="st">オンにすると、文章を Google 翻訳の無料の窓口に送って、自動で日本語訳を作ります（ネット接続が必要）。この窓口は Google が正式に公開しているものではないため、将来使えなくなるかもしれません。その場合は日本語訳を自分で貼り付けてください。訳文は保存されるので、あとでオフラインでも読めます。</p>
+    <div class="seg"><button class="b2" data-auto="1">オン</button><button class="b2" data-auto="0">オフ</button></div>
+  </div>
+  <div class="box">
+    <h2>読み上げの速さ</h2>
+    <div class="seg"><button class="b2" data-rate="1">ふつう</button><button class="b2" data-rate="0.7">ゆっくり</button></div>
+  </div>
+  <div class="box">
+    <h2>画面をつけたままにする</h2>
+    <p class="st">オンにすると、このアプリを使っている間は画面が暗くならず、自動ロックもされません。ほかのアプリに切り替えたり、横のボタンでロックしたりすると効かなくなります。電池を多く使うので、使わないときはオフにしてください。単語帳の上にある「☀ 画面をつけたまま」ボタンも同じスイッチです。</p>
+    <div class="seg"><button class="b2" data-wake="1">オン</button><button class="b2" data-wake="0">オフ</button></div>
+  </div>
+  <div class="box">
+    <h2>「知ってる」単語 <span id="nKnown" class="st"></span></h2>
+    <p class="st">「知ってる」を押した単語は、もう知らない単語として印が付きません。</p>
+    <div class="list" id="knownList"></div>
+  </div>
+  <div class="box">
+    <h2>バックアップと機種変更</h2>
+    <p class="st">ログインしない場合、単語帳はこの端末のブラウザーにだけ保存されます。パソコンとスマホの間で移すには、片方で「バックアップを書き出す」、もう片方で「読み込む」をしてください。ブラウザーのデータを消す前にも書き出しておいてください。</p>
+    <div class="btns">
+      <button class="b1" id="exp">バックアップファイルを書き出す</button>
+      <button class="b2" id="expCopy">バックアップをテキストでコピー</button>
+      <label class="b2" style="display:inline-flex;align-items:center;cursor:pointer">バックアップファイルを読み込む<input type="file" id="impFile" accept=".json,application/json,text/plain" hidden></label>
+    </div>
+    <textarea id="impTxt" style="min-height:90px" placeholder="またはバックアップのテキストをここに貼り付けて「テキストを読み込む」を押してください"></textarea>
+    <div class="btns"><button class="b2" id="impBtn">テキストを読み込む</button></div>
+  </div>
+  <p class="st">日本語の意味は英和辞書 EJDict-hand（パブリックドメイン）、発音記号とレベルはオープンソース辞書 ECDICT（MIT ライセンス）を使っています。発音記号は辞書のイギリス式、読み上げは端末のアメリカ英語の音声です。</p>
+</section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="単語の詳細"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div id="dictMsg" hidden style="position:fixed;left:16px;right:16px;top:35%;margin:auto;max-width:340px;padding:18px;background:#fff;color:#222;border-radius:14px;box-shadow:0 4px 24px #0003;text-align:center;z-index:99;font-size:15px;line-height:1.7"></div>
+<script src="firebase-config.js"></script>
+<script>
+/* ---------- 英和辞書：初回だけ、公開データから組み立ててこの端末に保存 ----------
+   発音記号・レベル・変化形：中国語版の辞書 ../readvocab/dict.js（ECDICT）
+   日本語の意味：EJDict-hand（CC0）を jsDelivr から取得（バージョン固定）
+   ※ build-dict-ja.js（パソコン用）と同じ手順。片方を直したらもう片方も直す */
+(()=>{
+const EJSHA="4077c7b4ac6a2920d858103675fbb94aeb1720e1",DV="ja-dict-2-"+EJSHA.slice(0,8),DCACHE="readvocab-ja-dict";
+const OVTXT=`# EJDict に無い・意味が足りない単語の意味（単語<TAB>意味）
+download	〔動〕ダウンロードする；〔名〕ダウンロード
+upload	〔動〕アップロードする；〔名〕アップロード
+database	〔名〕データベース
+internet	〔名〕インターネット
+email	〔名〕電子メール，Eメール；〔動〕メールを送る
+desktop	〔名〕デスクトップ（パソコンの画面），机の上；〔形〕卓上の
+laptop	〔名〕ノートパソコン
+cursor	〔名〕カーソル
+filename	〔名〕ファイル名
+configure	〔動〕設定する，構成する
+bandwidth	〔名〕帯域幅，通信速度
+blog	〔名〕ブログ
+cellphone	〔名〕携帯電話
+credential	〔名〕資格証明，認証情報（ログインに必要な情報）
+archive	〔名〕アーカイブ，保存記録，資料館；〔動〕保存する，アーカイブする
+logo	〔名〕ロゴ
+pixel	〔名〕ピクセル，画素
+modem	〔名〕モデム
+website	〔名〕ウェブサイト
+spreadsheet	〔名〕表計算ソフト，スプレッドシート
+restart	〔動〕再起動する，やり直す；〔名〕再起動
+optimize	〔動〕最適化する
+timeline	〔名〕タイムライン，年表，予定表
+workload	〔名〕仕事量，作業量
+workplace	〔名〕職場
+workstation	〔名〕ワークステーション，作業場所
+unauthorized	〔形〕許可されていない，無許可の
+unauthorised	〔形〕許可されていない，無許可の
+unavailable	〔形〕利用できない，手に入らない
+unresolved	〔形〕未解決の
+unspecified	〔形〕指定されていない
+identifier	〔名〕識別子，ID
+implementation	〔名〕実装，実行，実施
+innovative	〔形〕革新的な
+interactive	〔形〕対話式の，双方向の
+prioritize	〔動〕優先順位をつける，優先する
+sustainable	〔形〕持続可能な
+sustainability	〔名〕持続可能性
+tech	〔名〕技術，テクノロジー
+typo	〔名〕誤字，タイプミス
+sidebar	〔名〕サイドバー
+reconnect	〔動〕再接続する
+redesign	〔動〕デザインし直す；〔名〕再設計
+rewind	〔動〕巻き戻す
+iconic	〔形〕象徴的な
+insightful	〔形〕洞察力のある
+proactive	〔形〕先を見越した，積極的な
+stressful	〔形〕ストレスの多い
+eventually	〔副〕結局，最終的に，ついに
+anymore	〔副〕もはや（…ない），今は（…ない）
+etc	など，その他
+affordable	〔形〕手ごろな価格の
+accountability	〔名〕説明責任
+effectively	〔副〕効果的に，事実上
+initially	〔副〕最初は，初めに
+desperately	〔副〕必死に，ひどく
+increasingly	〔副〕ますます
+apologise	〔動〕謝る（apologize と同じ）
+authorise	〔動〕権限を与える，許可する（authorize と同じ）
+authorisation	〔名〕許可，認可
+civilisation	〔名〕文明
+grandchildren	〔名〕孫たち（grandchild の複数形）
+schoolchildren	〔名〕児童，生徒たち
+time-consuming	〔形〕時間のかかる
+hands-on	〔形〕実践的な，実地の
+full-time	〔形〕常勤の，フルタイムの
+hard-working	〔形〕勤勉な，よく働く
+long-term	〔形〕長期の
+workmate	〔名〕仕事仲間，同僚
+homeowner	〔名〕住宅所有者，持ち家の人
+helpline	〔名〕電話相談窓口
+interconnected	〔形〕相互につながった
+reschedule	〔動〕予定を変更する
+reorganize	〔動〕再編成する
+reorganization	〔名〕再編成
+revisit	〔動〕再び訪れる，見直す
+redefine	〔動〕定義し直す
+reinvent	〔動〕作り直す，一新する
+outsource	〔動〕外部に委託する
+outperform	〔動〕…より優れた成果を上げる
+unhelpful	〔形〕役に立たない
+unacceptable	〔形〕受け入れられない
+unintended	〔形〕意図しない
+unrestricted	〔形〕制限のない
+undocumented	〔形〕文書化されていない，記録のない
+x-ray	〔名〕エックス線，レントゲン写真
+tsunami	〔名〕津波
+sushi	〔名〕すし
+karate	〔名〕空手
+graffiti	〔名〕落書き
+geek	〔名〕オタク，マニア
+nerd	〔名〕オタク，ガリ勉
+vibe	〔名〕雰囲気
+kinda	〔副〕ちょっと，なんとなく（kind of の口語）
+nah	〔間〕いや，ううん
+yup	〔間〕うん，そう
+cyberspace	〔名〕サイバースペース，ネットの世界
+telecommunication	〔名〕電気通信
+microprocessor	〔名〕マイクロプロセッサー
+multicultural	〔形〕多文化の
+globalization	〔名〕グローバル化
+wetland	〔名〕湿地
+wastewater	〔名〕排水，下水
+sunscreen	〔名〕日焼け止め
+sunglass	〔名〕サングラス
+streetlight	〔名〕街灯
+storytelling	〔名〕物語を語ること
+songwriter	〔名〕作詞作曲家，ソングライター
+spokesperson	〔名〕広報担当者，スポークスパーソン
+retiree	〔名〕退職者
+paramedic	〔名〕救急救命士
+countertop	〔名〕（台所の）調理台
+caregiver	〔名〕介護者，世話をする人
+attendee	〔名〕出席者，参加者
+filmmaker	〔名〕映画製作者
+firearm	〔名〕銃，火器
+biotech	〔名〕バイオテクノロジー
+genome	〔名〕ゲノム
+bacterium	〔名〕細菌，バクテリア
+catholic	〔形〕カトリックの，幅広い；〔名〕カトリック教徒
+bible	〔名〕聖書，バイブル（必読書）
+euro	〔名〕ユーロ（通貨）
+celsius	〔形〕摂氏の
+fahrenheit	〔形〕華氏の
+antarctic	〔形〕南極の；〔名〕南極地方
+cinematic	〔形〕映画の，映画的な
+collaborative	〔形〕共同の，協力的な
+computational	〔形〕計算の，コンピューターによる
+dysfunctional	〔形〕機能不全の
+entrepreneurial	〔形〕起業家の，起業家精神のある
+downside	〔名〕欠点，マイナス面
+downsize	〔動〕縮小する，人員を削減する
+downplay	〔動〕軽く扱う，重要でないように見せる
+meltdown	〔名〕炉心溶融，崩壊，（感情の）爆発
+makeover	〔名〕イメージチェンジ，改装
+payback	〔名〕仕返し，見返り
+quirky	〔形〕風変わりな，癖のある
+holistic	〔形〕全体的な，包括的な
+lifespan	〔名〕寿命
+workflow	〔名〕作業の流れ，ワークフロー
+plugin	〔名〕プラグイン（機能を追加するソフト）
+repository	〔名〕リポジトリ（プロジェクトの保管場所），貯蔵所
+`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const loadScript=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)});
+const buildJa=(DICT,FORMS,texts)=>{
+  const EJ=new Map();
+  for(const t of texts)for(const line of t.split(/\r?\n/)){const i=line.indexOf("\t");if(i<0)continue;const body=line.slice(i+1).trim();if(!body)continue;
+    for(let w of line.slice(0,i).split(",")){w=w.trim();if(!/^[a-z][a-z\-]*$/.test(w))continue;EJ.set(w,EJ.has(w)?EJ.get(w)+" / "+body:body)}}
+  const POS=[[/^《(他|自|動|他動|自動)》/,"動"],[/^《(名|C|U|複|単)》/,"名"],[/^《形》/,"形"],[/^《副》/,"副"],[/^《前》/,"前"],[/^《接》/,"接"],[/^《代》/,"代"],[/^《間》/,"間"],[/^《助》|^《助動》/,"助動"],[/^《冠》/,"冠"],[/^《略》/,"略"],[/^《接頭》/,"接頭"],[/^《接尾》/,"接尾"]];
+  const clean=s=>s.replace(/《\+[^》]*》/g,"").replace(/〈[^〉]*〉[をがにへとの]?/g,"").replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]|［[^］]*］/g,"")
+    .replace(/[『』]/g,"").replace(/《[^》]*》/g,"").replace(/\s+/g," ").replace(/^[,，;；\s]+|[,，;；\s]+$/g,"").trim();
+  const conv=raw=>{const G=new Map();let last="";
+    const prot=raw.replace(/《[^》]*》|〈[^〉]*〉|\([^)]*\)|（[^）]*）|\[[^\]]*\]/g,m=>m.replace(/・/g,"\u0001"));
+    for(let sense of prot.split(/\s*\/\s*|・/)){sense=sense.replace(/\u0001/g,"・").trim();if(!sense)continue;
+      let p=null;for(const[re,n]of POS){if(re.test(sense)){p=n;break}}if(p===null)p=last;else last=p;
+      if(/^《動》.*(過去|分詞)/.test(sense)||/過去形|過去分詞|現在分詞|の複数形|の三人称/.test(sense))continue;
+      const g=clean(sense);if(!g||g.length>30)continue;if(!G.has(p))G.set(p,[]);const L=G.get(p);
+      for(const x of g.split(/[,，;；]/).map(x=>x.trim()).filter(Boolean))if(!L.includes(x)&&L.length<4)L.push(x)}
+    const r=[...G].filter(([,L])=>L.length).slice(0,3).map(([p,L])=>(p?`〔${p}〕`:"")+L.join("，")).join("；");
+    return r||clean(raw.replace(/\s*\/\s*/g,"，")).slice(0,40)};
+  const OV=new Map();OVTXT.split("\n").forEach(l=>{const[w,m]=l.split("\t");if(w&&m&&!w.startsWith("#"))OV.set(w.trim(),m.trim())});
+  const D=[],have=new Set();
+  for(const r of DICT){const raw=EJ.get(r[0]);D.push([r[0],r[1],OV.get(r[0])||(raw?conv(raw):""),r[3],r[4]]);have.add(r[0])}
+  for(const[w,m]of OV)if(!have.has(w)){D.push([w,"",m,0,0]);have.add(w)}
+  {const MM=new Map(D.map(r=>[r[0],r[2]])),ok=x=>x&&x.length>1&&MM.get(x);
+   const base=w=>{if(ok(FORMS[w]))return 1;const t=[];
+    if(/ies$/.test(w))t.push(w.slice(0,-3)+"y");if(/es$/.test(w))t.push(w.slice(0,-2));if(/s$/.test(w))t.push(w.slice(0,-1));
+    if(/ied$/.test(w))t.push(w.slice(0,-3)+"y");if(/ed$/.test(w))t.push(w.slice(0,-2),w.slice(0,-1),w.slice(0,-3));
+    if(/ing$/.test(w))t.push(w.slice(0,-3),w.slice(0,-3)+"e",w.slice(0,-4));if(/ly$/.test(w))t.push(w.slice(0,-2),w.slice(0,-3)+"y");
+    if(/er$/.test(w))t.push(w.slice(0,-2),w.slice(0,-1));if(/est$/.test(w))t.push(w.slice(0,-3),w.slice(0,-2));return t.some(ok)};
+   for(let i=D.length-1;i>=0;i--)if(!D[i][2]&&base(D[i][0])){have.delete(D[i][0]);D.splice(i,1)}}
+  for(const[w,raw]of EJ){if(have.has(w)||w.length<3)continue;const m=conv(raw);if(!m)continue;D.push([w,"",m,0,0]);have.add(w)}
+  D.sort((a,b)=>a[0]<b[0]?-1:1);
+  const F={};for(const[k,v]of Object.entries(FORMS))if(have.has(v))F[k]=v;
+  return{D,F}};
+const msg=t=>{const m=document.getElementById("dictMsg");if(m){m.hidden=!t;m.textContent=t||""}};
+const load=async()=>{
+  try{const c=await caches.open(DCACHE);const r=await c.match(DV);if(r)return await r.json()}catch(e){}
+  if(navigator.onLine===false)throw new Error("offline");
+  msg("辞書を準備しています…（初回だけ、約9MB をダウンロードします。少しお待ちください）");
+  window.DICT=null;await loadScript("../readvocab/dict.js");
+  let n=0;const texts=await Promise.all([..."abcdefghijklmnopqrstuvwxyz"].map(x=>
+    fetch(`https://cdn.jsdelivr.net/gh/kujirahand/EJDict@${EJSHA}/src/${x}.txt`).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+    .then(t=>{msg(`辞書をダウンロード中… ${++n}/26`);return t})));
+  msg("辞書を組み立てています…");await sleep(30);
+  const out=buildJa(window.DICT,window.FORMS||{},texts);
+  try{const c=await caches.open(DCACHE);await c.put(DV,new Response(JSON.stringify(out),{headers:{"Content-Type":"application/json"}}));
+    for(const k of await c.keys())if(!k.url.endsWith("/"+DV))await c.delete(k)}catch(e){}
+  return out};
+(async()=>{let d=null;try{d=await load()}catch(e){console.warn("dict",e)}
+  window.DICT=d?d.D:[];window.FORMS=d?d.F:{};msg("");
+  const s=document.createElement("script");s.textContent=document.getElementById("app").textContent;document.body.appendChild(s)})();
+})();
+</script>
+<script type="text/plain" id="app">
+{
+/* ---------- 数据 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DM=new Map();(window.DICT||[]).forEach(r=>DM.set(r[0],r));
+/* ---------- 常用词组（文章里出现时，也当作一个“词”列出来） ---------- */
+// 格式：词组|中文。第一个词用原形（文章里的 looked / looking 也能认出来）
+const PHR=`look forward to|…を楽しみにする
+look for|…を探す
+look after|…の世話をする
+look up|（辞書などで）調べる；見上げる
+look into|…を調べる，調査する
+look out|気をつける，注意する
+look like|…のように見える
+look back|振り返る，思い出す
+find out|調べてわかる，見つけ出す
+figure out|理解する，考え出す
+point out|指摘する
+carry out|実行する，実施する
+work out|解決する；計算する；運動する
+turn out|結局…だとわかる
+turn on|（電気・機械を）つける
+turn off|（電気・機械を）消す
+turn up|（音量を）上げる；現れる
+turn down|（音量を）下げる；断る
+turn into|…に変わる
+give up|あきらめる，やめる
+give in|屈する，譲歩する
+give back|返す
+give away|あげる，無料で配る；（秘密を）漏らす
+take off|離陸する；脱ぐ
+take on|引き受ける；（様子を）帯びる
+take over|引き継ぐ，乗っ取る
+take care of|…の世話をする；…を処理する
+take part in|…に参加する
+take place|起こる，行われる
+take advantage of|…を利用する
+take into account|…を考慮に入れる
+take up|始める；（場所・時間を）とる
+take away|持ち去る
+take out|取り出す
+put off|延期する
+put on|着る，身につける；上演する
+put up with|…を我慢する
+put forward|（意見を）出す，提案する
+put away|片付ける
+put out|（火を）消す；発表する
+set up|設立する；設定する，準備する
+set out|出発する；始める
+set off|出発する；引き起こす
+get up|起きる
+get on|（乗り物に）乗る；うまくいく
+get off|（乗り物から）降りる
+get along with|…と仲よくやる
+get rid of|…を取り除く，処分する
+get used to|…に慣れる
+get over|乗り越える；（病気から）回復する
+get back|戻る；取り戻す
+get through|通り抜ける；（電話が）つながる；乗り切る
+come up with|思いつく，考え出す
+come across|偶然出会う，見つける
+come back|戻ってくる
+come out|出てくる；出版される；結果が…になる
+come true|実現する
+come from|…の出身である，…から来る
+go on|続ける；起こる
+go through|経験する；よく調べる
+go over|復習する；よく調べる
+go back|戻る
+go ahead|始める；どうぞ進めて
+go out|外出する；（火・明かりが）消える
+go up|上がる
+go down|下がる
+bring up|（話題を）持ち出す；育てる
+bring about|引き起こす，もたらす
+bring back|持って帰る；思い出させる
+break down|故障する；崩れる
+break up|別れる；粉々にする
+break out|（戦争・火事が）起こる
+break into|…に押し入る
+call off|中止する
+call for|…を必要とする；…を求める
+call back|電話をかけ直す
+check in|チェックインする，搭乗手続きをする
+check out|チェックアウトする；見てみる
+check for|…があるか確認する
+fill in|記入する
+fill out|（用紙に）記入する
+fill up|いっぱいにする
+hand in|提出する
+hand out|配る
+hold on|ちょっと待つ；頑張る
+hold up|持ち上げる；遅らせる
+keep up with|…に遅れずについていく
+keep on|…し続ける
+keep in touch|連絡を取り合う
+keep track of|…を記録する，把握する
+log in|ログインする
+log out|ログアウトする
+sign in|ログインする，サインインする
+sign up|登録する，申し込む
+sign out|ログアウトする，サインアウトする
+make up|でっち上げる；構成する；化粧する
+make sure|確かめる，必ず…する
+make sense|意味が通じる，筋が通る
+make use of|…を利用する
+make a decision|決める，決断する
+make progress|進歩する
+pay attention to|…に注意する
+pay off|（借金を）返す；うまくいく
+pick up|拾う；（人を）迎えに行く；身につける
+run out of|…を使い切る，…がなくなる
+run into|偶然会う；ぶつかる
+show up|現れる，姿を見せる
+shut down|閉鎖する；（パソコンを）シャットダウンする
+slow down|速度を落とす
+speed up|速める
+stand for|…を表す，…の略である
+stand out|目立つ
+stay up|夜更かしする
+take a look|ちょっと見る
+think about|…について考える；…を思い出す
+think of|…を思いつく；…と思う
+try on|試着する
+try out|試してみる
+wake up|目が覚める
+warm up|準備運動をする；暖まる
+wash up|食器を洗う；手や顔を洗う
+wear out|すり切れる；疲れ果てさせる
+write down|書き留める
+back up|バックアップする；支える
+boot up|（パソコンを）起動する
+clean up|きれいに片付ける
+cut down|減らす；切り倒す
+cut off|切断する，止める
+deal with|…に対処する，…を扱う
+depend on|…に頼る；…次第である
+rely on|…に頼る
+focus on|…に集中する
+belong to|…に属する
+refer to|…に言及する；…を参照する；…を指す
+lead to|…につながる，…を引き起こす
+result in|…という結果になる
+result from|…から生じる
+consist of|…から成る
+apply for|…に申し込む
+apply to|…に当てはまる
+agree with|（人に）賛成する
+care about|…を気にかける
+care for|…の世話をする；…を好む
+suffer from|…に苦しむ
+succeed in|…に成功する
+prepare for|…の準備をする
+wait for|…を待つ
+search for|…を探す，検索する
+ask for|…を求める，頼む
+account for|…を説明する；（割合を）占める
+add up|合計する；つじつまが合う
+end up|最後には…になる
+grow up|大人になる，育つ
+hang out|ぶらぶらする，一緒に遊ぶ
+hang up|電話を切る
+let down|がっかりさせる
+pass away|亡くなる
+point to|…を指す；…を示す
+put together|組み立てる；まとめる
+scroll down|下にスクロールする
+sort out|整理する；解決する
+switch on|（スイッチを）入れる
+switch off|（スイッチを）切る
+plug in|コンセントに差し込む
+opt out|参加しないことを選ぶ，オプトアウトする
+opt in|参加することを選ぶ，オプトインする
+roll out|（新製品などを）展開する，公開する
+reach out|連絡を取る，手を差し伸べる
+in order to|…するために
+as well as|…も；…と同様に
+as soon as|…するとすぐに
+as long as|…する限り
+as a result|その結果
+as a matter of fact|実は
+as far as|…に関する限り；…まで
+at least|少なくとも
+at most|せいぜい，多くても
+at first|最初は
+at last|ついに，とうとう
+at once|すぐに；同時に
+at the same time|同時に
+at the moment|今のところ，現在
+at all|まったく，少しも
+by the way|ところで
+by accident|偶然に
+in fact|実際に，実は
+in addition|さらに，その上
+in addition to|…に加えて
+in advance|前もって
+in case|万一に備えて
+in case of|…の場合には
+in charge of|…を担当して
+in front of|…の前に
+in general|一般に
+in particular|特に
+in spite of|…にもかかわらず
+in terms of|…の点で
+in the end|最後には，結局
+in time|間に合って
+on time|時間どおりに
+on purpose|わざと
+on the other hand|他方では
+on behalf of|…を代表して
+instead of|…の代わりに
+because of|…のために，…が原因で
+due to|…のために，…が原因で
+according to|…によると；…に従って
+thanks to|…のおかげで
+such as|例えば…のような
+so that|…するように
+even though|…にもかかわらず
+even if|たとえ…でも
+rather than|…よりむしろ
+more and more|ますます多く
+no longer|もはや…ない
+not only|…だけでなく
+up to|最大…まで；…次第で
+out of|…の外に；…から
+a number of|いくつかの，多くの
+a variety of|さまざまな
+a great deal of|大量の
+plenty of|たくさんの
+be able to|…できる
+be about to|まさに…しようとしている
+be aware of|…に気づいている
+be capable of|…する能力がある
+be familiar with|…をよく知っている
+be interested in|…に興味がある
+be likely to|…しそうだ
+be responsible for|…に責任がある
+be supposed to|…することになっている
+be willing to|進んで…する
+be good at|…が得意だ
+be afraid of|…を怖がる
+be proud of|…を誇りに思う
+be satisfied with|…に満足している
+be similar to|…に似ている
+be different from|…と違う
+be made of|…でできている
+be known as|…として知られている
+be based on|…に基づいている
+be related to|…と関係がある
+have to|…しなければならない
+had better|…したほうがよい
+would rather|むしろ…したい
+no matter|たとえ…でも
+on and off|断続的に
+from time to time|時々
+all of a sudden|突然
+for example|例えば
+for instance|例えば
+for the first time|初めて
+first of all|まず第一に
+after all|結局；何しろ
+above all|何よりも
+each other|お互い
+one another|お互い
+right away|すぐに
+so far|今までのところ
+sooner or later|遅かれ早かれ
+up to date|最新の
+out of date|時代遅れの
+make friends|友達になる
+pull request|プルリクエスト（変更の取り込み依頼，略して PR）
+open source|オープンソース（ソースコードが公開されている）`.split("\n").map(l=>l.split("|"));
+PHR.forEach(([p,z])=>{if(!DM.has(p))DM.set(p,[p,"",z,0,0,"ph"])});
+// 按第一个词分组，长的词组优先（take care of 先于 take care）
+const PHI=new Map();PHR.map(([p])=>[p.split(" "),p]).sort((a,b)=>b[0].length-a[0].length).forEach(x=>{const f=x[0][0];if(!PHI.has(f))PHI.set(f,[]);PHI.get(f).push(x)});
+const PRON=new Set(["it","them","him","her","me","us","you","this","that","these","those"]);
+const FM=window.FORMS||{};
+const LEVELS=[[1,"中学","中学で習う単語，約 1500 語"],[2,"高校","高校・大学入試レベル，約 3500 語"],[3,"英検2級","約 4500 語"],[4,"英検準1級","約 6500 語"],[5,"上級","約 8000 語"],[6,"英検1級 / TOEFL","約 10000 語"]];
+const TH={1:1500,2:3500,3:4500,4:6500,5:8000,6:10000};
+const LVNAME={1:"中学",2:"高校",3:"英検2級",4:"準1級",5:"上級",6:"1級・TOEFL",7:"最上級"};
+const CFG=window.FIREBASE_CONFIG||null;
+const WHO="readvocab-who";let who=null;
+try{who=CFG?JSON.parse(localStorage.getItem(WHO)||"null"):null}catch(e){}
+const blank=()=>({level:0,rate:1,known:{},forced:{},book:{},arts:[],cur:null,lay:"",auto:true,tl:"ja"});
+const keyOf=uid=>"readvocab-ja-v1"+(uid?":"+uid:"");
+const readLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}};
+let KEY=keyOf(who&&who.uid);
+let S=Object.assign(blank(),readLS(KEY,{}));
+let mirror=readLS(KEY+":m",{});
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+":m",JSON.stringify(mirror))}catch(e){toast("保存できませんでした：ブラウザーの保存容量が足りません")}};
+let syncPush=null;
+const save=()=>{saveLocal();if(syncPush)syncPush()};
+const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||1800)};
+
+/* ---------- 词形还原 ---------- */
+const lemma=raw=>{
+  let w=raw.toLowerCase().replace(/’/g,"'").replace(/'s$|'d$|'ll$|'re$|'ve$|'m$/,"").replace(/n't$/,"");
+  if(DM.has(w))return FM[w]&&DM.has(FM[w])&&!S.book[w]?FM[w]:w;
+  if(FM[w]&&DM.has(FM[w]))return FM[w];
+  const tries=[];
+  if(/ies$/.test(w))tries.push(w.slice(0,-3)+"y");
+  if(/es$/.test(w))tries.push(w.slice(0,-2));
+  if(/s$/.test(w))tries.push(w.slice(0,-1));
+  if(/ied$/.test(w))tries.push(w.slice(0,-3)+"y");
+  if(/ed$/.test(w)){tries.push(w.slice(0,-2),w.slice(0,-1));if(/(.)\1ed$/.test(w))tries.push(w.slice(0,-3))}
+  if(/ing$/.test(w)){tries.push(w.slice(0,-3),w.slice(0,-3)+"e");if(/(.)\1ing$/.test(w))tries.push(w.slice(0,-4))}
+  if(/ly$/.test(w))tries.push(w.slice(0,-2),w.slice(0,-3)+"y");
+  if(/er$/.test(w))tries.push(w.slice(0,-2),w.slice(0,-1));
+  if(/est$/.test(w))tries.push(w.slice(0,-3),w.slice(0,-2));
+  for(const t of tries)if(t.length>1&&DM.has(t))return t;
+  return null;
+};
+const isNew=w=>{
+  if(S.known[w])return false;
+  if(S.forced[w])return true;
+  const r=DM.get(w);if(!r)return false;
+  const L=S.level||2,lv=r[3],rk=r[4];
+  if(w.length<=2)return false;
+  if(lv>0&&lv<=L)return false;
+  if(rk>0&&rk<=TH[L])return false;
+  return true;
+};
+
+/* ---------- 分析文章 ---------- */
+let A=null; // {text,toks:[{s,e,w,name,si}],sents:[[s,e]],words:Map}
+const analyze=text=>{
+  const sents=[];const sre=/[^.!?\n]+(?:[.!?]+["”’)\]]*|\n|$)/g;let m;
+  while((m=sre.exec(text))){if(!m[0])break;sents.push([m.index,m.index+m[0].length]);if(sre.lastIndex>=text.length)break}
+  const toks=[];const re=/[A-Za-z]+(?:['’][A-Za-z]+)*/g;let si=0;
+  while((m=re.exec(text))){
+    const s=m.index;while(si<sents.length-1&&sents[si][1]<=s)si++;
+    const before=text.slice(sents[si]?sents[si][0]:0,s).replace(/[\s"“‘(\[]/g,"");
+    const cap=/^[A-Z]/.test(m[0])&&!/^[A-Z]+$/.test(m[0]);
+    const name=cap&&before.length>0&&!/[:;]$/.test(before);
+    toks.push({s,e:s+m[0].length,w:lemma(m[0]),name,si});
+  }
+  // 找词组：几个词连在一起（中间只有空格），在同一句里；turn it off 这种中间夹一个代词的也算
+  const low=t=>text.slice(t.s,t.e).toLowerCase(),same=(t,x)=>low(t)===x||t.w===x;
+  const gap=(a,b)=>a&&b&&a.si===b.si&&/^[\s-]{1,3}$/.test(text.slice(a.e,b.s));
+  const phs=[];
+  for(let i=0;i<toks.length;i++){const t=toks[i];if(t.ph)continue;
+    const cs=[...(PHI.get(low(t))||[]),...(t.w&&t.w!==low(t)?PHI.get(t.w)||[]:[])].sort((a,b)=>b[0].length-a[0].length);
+    for(const[ws,p]of cs){let j=i,ix=[i],ok=true;
+      for(let k=1;k<ws.length;k++){const n=toks[j+1],n2=toks[j+2];
+        if(ws.length===2&&n&&n2&&PRON.has(low(n))&&gap(toks[j],n)&&gap(n,n2)&&same(n2,ws[k])&&!(n.ph||n2.ph)){ix.push(j+2);j+=2;continue}
+        if(!gap(toks[j],n)||n.ph||!same(n,ws[k])){ok=false;break}ix.push(j+1);j++}
+      if(ok){ix.forEach(k=>toks[k].ph=p);phs.push({w:p,s:t.s,e:toks[j].e,si:t.si});break}}}
+  const words=new Map();let total=0;
+  toks.forEach(t=>{if(!t.w)return;total++;if(t.name)return;
+    if(!words.has(t.w))words.set(t.w,{w:t.w,count:0,si:t.si,first:t.s,raw:text.slice(t.s,t.e)});words.get(t.w).count++});
+  phs.forEach(x=>{if(!words.has(x.w))words.set(x.w,{w:x.w,count:0,si:x.si,first:x.s,raw:text.slice(x.s,x.e),ph:true});words.get(x.w).count++});
+  const paras=[];const pre=/[^\n]+/g;while((m=pre.exec(text))){if(m[0].trim())paras.push([m.index,m.index+m[0].length])}
+  return{text,toks,sents,words,total,paras};
+};
+const sentOf=(si,raw)=>{const[s,e]=A.sents[si]||[0,0];let t=A.text.slice(s,e).trim();if(t.length>220)t=t.slice(0,217)+"…";return{t,raw}};
+// 例句里的每个单词都能点：点了会读出来，并弹出这个词的解释
+const tapWords=s=>{let o="",p=0;const re=/[A-Za-z]+(?:['’][A-Za-z]+)*/g;let m;
+  while((m=re.exec(s))){o+=esc(s.slice(p,m.index));const w=lemma(m[0]);
+    o+=w?`<span class="t" data-w="${esc(w)}" data-raw="${esc(m[0])}">${esc(m[0])}</span>`:`<span class="t" data-sayraw="${esc(m[0])}">${esc(m[0])}</span>`;p=m.index+m[0].length}
+  return o+esc(s.slice(p))};
+const sentHTML=(t,raw)=>{const i=t.toLowerCase().indexOf(String(raw).toLowerCase());return i<0?tapWords(t):tapWords(t.slice(0,i))+"<b>"+tapWords(t.slice(i,i+raw.length))+"</b>"+tapWords(t.slice(i+raw.length))};
+const newWords=()=>A?[...A.words.values()].filter(x=>isNew(x.w)&&!(S.book[x.w]&&S.book[x.w].ms)):[];
+
+/* ---------- 朗读 ---------- */
+const syn=window.speechSynthesis;let voices=[];
+const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoiceschanged=lv}
+const LANGS={en:"en-US",zh:"zh-CN",ja:"ja-JP"};const voiceFor=l=>{const p=l==="en"?/^en[-_]US/i:l==="ja"?/^ja/i:/^zh[-_](CN|Hans)/i,q=l==="en"?/^en/i:l==="ja"?/^ja/i:/^zh/i;return voices.find(v=>p.test(v.lang))||voices.find(v=>q.test(v.lang))};
+const speak=(text,lang,btn)=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR)arPause();try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+  const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang]||"zh-CN";const v=voiceFor(lang);if(v)u.voice=v;u.rate=S.rate||1;
+  if(btn){u.onstart=()=>btn.classList.add("playing");u.onend=u.onerror=()=>btn.classList.remove("playing")}syn.speak(u)}catch(e){toast("読み上げに失敗しました")}};
+const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+// 日语意思读出来时，去掉〔動〕这类词性标记和括号里的补充
+const jaSay=t=>String(t||"").replace(/【[^】]*】|〔[^〕]*〕|［[^］]*］|\([^)]*\)|（[^）]*）/g,"").replace(/[；;]/g,"、").replace(/\s+/g," ").trim();
+const sayBtn=(t,l="en")=>`<button class="say" data-say="${esc(t)}" data-l="${l}" aria-label="読み上げ ${esc(t)}">${ico}</button>`;
+// 现成词表里的词自带美式音标和中文（S.book[w].ipa / .zh），优先用词表的
+const ipa=w=>{const b=S.book[w];if(b&&b.ipa)return `<span class="ipa">${esc(b.ipa)}</span>`;const r=DM.get(w);return r&&r[1]?`<span class="ipa">/${esc(r[1])}/</span>`:""};
+const lvTag=w=>{const b=S.book[w];if(b&&b.list)return `<span class="lv">${esc((WL[b.list]||{}).tag||b.tag||"インポート")}</span>`;const r=DM.get(w);if(r&&r[5]==="ph")return `<span class="lv">熟語</span>`;return r&&r[3]?`<span class="lv">${LVNAME[r[3]]}</span>`:""};
+const GJ=readLS("readvocab-ja:gmean",{}),GQ=new Set();let gmT=null;
+const GPOS={noun:"名",verb:"動",adjective:"形",adverb:"副",preposition:"前",conjunction:"接",pronoun:"代",interjection:"間","名詞":"名","動詞":"動","形容詞":"形","副詞":"副"};
+const gMean=async w=>{try{const j=await getJSON("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ja&hl=ja&dt=t&dt=bd&q="+encodeURIComponent(w),8000);
+  let s=(j&&j[1]||[]).slice(0,3).map(d=>{const p=GPOS[d[0]]||"";return(p?`〔${p}〕`:"")+(d[1]||[]).slice(0,4).join("，")}).filter(Boolean).join("；");
+  if(!s&&j&&j[0])s=j[0].map(x=>x&&x[0]||"").join("");if(!s)return;GJ[w]=s;try{localStorage.setItem("readvocab-ja:gmean",JSON.stringify(GJ))}catch(e){}
+  clearTimeout(gmT);gmT=setTimeout(()=>{renderList();renderBook();if(selW)openSheet(selW,true)},300)}catch(e){GQ.delete(w)}};
+const mean=w=>{const b=S.book[w];if(b&&b.ja)return b.ja;if(b&&b.zh)return b.zh;const r=DM.get(w);if(!r)return"";if(r[2])return r[2];if(GJ[w])return GJ[w];
+  if(!GQ.has(w)&&navigator.onLine!==false){GQ.add(w);setTimeout(()=>gMean(w),0)}return""};
+
+/* ---------- 现成词表 ---------- */
+// 每个词：[单词, 美式音标, 中文, 例句, 例句中文]
+const WL={ghai1:{title:"GitHub & AI 必須単語 · 第1弾",tag:"必須単語",desc:"英語の説明書、GitHub、AI ツールでよく見る 50 語。例文は説明書によくある書き方です。1日5語ずつで十分です。",words:[
+["install","/ɪnˈstɔːl/","〔動〕インストールする","Run the following command to install it.","次のコマンドを実行してインストールします。"],
+["run","/rʌn/","〔動〕実行する，動かす","Run the app with this command.","このコマンドでアプリを実行します。"],
+["use","/juːz/","〔動〕使う","You can use this tool for free.","このツールは無料で使えます。"],
+["file","/faɪl/","〔名〕ファイル","Save the file and restart the app.","ファイルを保存して、アプリを再起動します。"],
+["command","/kəˈmænd/","〔名〕コマンド，命令","Type this command in your terminal.","ターミナルにこのコマンドを入力します。"],
+["version","/ˈvɝːʒən/","〔名〕バージョン","This version fixes several bugs.","このバージョンでいくつかの不具合が直りました。"],
+["require","/rɪˈkwaɪr/","〔動〕必要とする","This project requires Node.js 18 or later.","このプロジェクトには Node.js 18 以降が必要です。"],
+["download","/ˈdaʊnloʊd/","〔動〕ダウンロードする；〔名〕ダウンロード","Download the installer for Windows.","Windows 用のインストーラーをダウンロードします。"],
+["update","/ʌpˈdeɪt/","〔動〕更新する；〔名〕更新，アップデート","Update to the latest version.","最新バージョンに更新します。"],
+["set up","/ˌset ˈʌp/","〔句〕設定する，準備する","Follow these steps to set up the project.","次の手順でプロジェクトを準備します。"],
+["step","/step/","〔名〕手順，ステップ","Step 1: Create an account.","手順1：アカウントを作ります。"],
+["example","/ɪɡˈzæmpəl/","〔名〕例","See the example below.","下の例を見てください。"],
+["default","/dɪˈfɔːlt/","〔名〕初期設定，デフォルト；〔形〕初期設定の","The default language is English.","初期設定の言語は英語です。"],
+["option","/ˈɑːpʃən/","〔名〕オプション，選択肢","Add the --help option to see all commands.","--help オプションを付けると、すべてのコマンドが見られます。"],
+["error","/ˈerər/","〔名〕エラー","If you see this error, restart your computer.","このエラーが出たら、パソコンを再起動してください。"],
+["support","/səˈpɔːrt/","〔動〕対応する，サポートする","It supports Windows, macOS and Linux.","Windows、macOS、Linux に対応しています。"],
+["enable","/ɪˈneɪbəl/","〔動〕有効にする，オンにする","Enable dark mode in Settings.","設定でダークモードをオンにします。"],
+["disable","/dɪsˈeɪbəl/","〔動〕無効にする，オフにする","You can disable this feature at any time.","この機能はいつでもオフにできます。"],
+["create","/kriˈeɪt/","〔動〕作る，新規作成する","Create a new folder for your project.","プロジェクト用に新しいフォルダーを作ります。"],
+["delete","/dɪˈliːt/","〔動〕削除する","Deleted files cannot be recovered.","削除したファイルは元に戻せません。"],
+["configure","/kənˈfɪɡjər/","〔動〕設定する","Configure your settings in config.json.","config.json で設定をします。"],
+["note","/noʊt/","〔名〕注意，メモ","Note: This only works on Windows 11.","注意：これは Windows 11 でのみ動きます。"],
+["warning","/ˈwɔːrnɪŋ/","〔名〕警告","Warning: This will delete all your data.","警告：すべてのデータが削除されます。"],
+["optional","/ˈɑːpʃənəl/","〔形〕任意の（やらなくてもよい）","This step is optional.","この手順は任意です（やらなくても大丈夫です）。"],
+["below","/bɪˈloʊ/","〔副〕下に","Copy the code below.","下のコードをコピーします。"],
+["available","/əˈveɪləbəl/","〔形〕利用できる","This feature is available on paid plans.","この機能は有料プランで利用できます。"],
+["documentation","/ˌdɑːkjəmenˈteɪʃən/","〔名〕説明書，ドキュメント（略して docs）","See the documentation for details.","詳しくはドキュメントを見てください。"],
+["feature","/ˈfiːtʃər/","〔名〕機能","This feature is still in beta.","この機能はまだベータ版（試験中）です。"],
+["deprecated","/ˈdeprəkeɪtɪd/","〔形〕非推奨の（今後サポートされなくなる）","This option is deprecated. Use the new one instead.","このオプションは非推奨です。代わりに新しいほうを使ってください。"],
+["repository","/rɪˈpɑːzətɔːri/","〔名〕リポジトリ（略して repo。プロジェクトの保管場所）","This repository contains the source code.","このリポジトリにはソースコードが入っています。"],
+["clone","/kloʊn/","〔動〕クローンする（プロジェクトを自分のパソコンにコピーする）","Clone the repository to your computer.","リポジトリを自分のパソコンにクローンします。"],
+["branch","/bræntʃ/","〔名〕ブランチ（作業の枝分かれ）","Create a new branch for your changes.","変更用に新しいブランチを作ります。"],
+["fork","/fɔːrk/","〔動〕フォークする（プロジェクトを自分のアカウントにコピーする）","Fork this project to make your own copy.","このプロジェクトをフォークして、自分用のコピーを作ります。"],
+["commit","/kəˈmɪt/","〔動〕コミットする（変更を記録として保存する）","Commit your changes with a short message.","短いメッセージを付けて変更をコミットします。"],
+["push","/pʊʃ/","〔動〕プッシュする（GitHub にアップロードする）","Push your changes to GitHub.","変更を GitHub にプッシュします。"],
+["pull request","/ˈpʊl rɪˌkwest/","〔名〕プルリクエスト（変更の取り込み依頼，略して PR）","Open a pull request to suggest your changes.","プルリクエストを出して、変更を提案します。"],
+["issue","/ˈɪʃuː/","〔名〕問題，課題（イシュー）","If you find a bug, please open an issue.","不具合を見つけたら、イシューを作ってください。"],
+["merge","/mɝːdʒ/","〔動〕マージする，統合する","Your changes were merged into the main branch.","あなたの変更はメインブランチにマージされました。"],
+["release","/rɪˈliːs/","〔名〕リリース（公開された版）；〔動〕公開する","Download the latest release.","最新のリリースをダウンロードします。"],
+["license","/ˈlaɪsəns/","〔名〕ライセンス（使い方のルール）","This project is licensed under the MIT License.","このプロジェクトは MIT ライセンスです。"],
+["contribute","/kənˈtrɪbjuːt/","〔動〕貢献する，協力する","Anyone can contribute to this project.","誰でもこのプロジェクトに協力できます。"],
+["bug","/bʌɡ/","〔名〕バグ，不具合","Fixed a bug in the login page.","ログイン画面の不具合を直しました。"],
+["fix","/fɪks/","〔動〕直す，修正する","This update fixes the crash on startup.","この更新で、起動時に落ちる問題が直ります。"],
+["API key","/ˌeɪ piː ˈaɪ kiː/","〔名〕API キー（パスワードのように秘密にする）","Never share your API key with anyone.","API キーは絶対に人に教えないでください。"],
+["model","/ˈmɑːdəl/","〔名〕モデル","Choose a model from the list.","一覧からモデルを選びます。"],
+["prompt","/prɑːmpt/","〔名〕プロンプト（AI への指示文）","Write a clear and short prompt.","わかりやすく短いプロンプトを書きます。"],
+["token","/ˈtoʊkən/","〔名〕トークン（AI が文字の量や料金を数える単位）","The price depends on the number of tokens.","料金はトークンの数で決まります。"],
+["generate","/ˈdʒenəreɪt/","〔動〕生成する","Generate images from text.","文章から画像を生成します。"],
+["output","/ˈaʊtpʊt/","〔名〕出力（結果）","The output is saved as a PNG file.","出力結果は PNG ファイルとして保存されます。"],
+["limit","/ˈlɪmɪt/","〔名〕制限，上限","Free users have a daily limit.","無料ユーザーには1日の上限があります。"]
+]},
+perm1:{title:"授業で習った単語 · 権限",tag:"授業の単語",desc:"「許可・権限」に関係する 5 語。文ごと覚えれば十分です：Permission denied.／read access／Grant access.／Smoking is not permitted.／Authorize the app.",words:[
+["permission","/pərˈmɪʃən/","〔名〕許可，権限（「もの」として扱い、have / need と一緒によく使う）","Permission denied.","権限がありません（拒否されました）。"],
+["access","/ˈækses/","〔名〕アクセス権，利用権（read access は読み取りのみ，write access は書き込み可）","You only have read access to this repository.","このリポジトリには読み取り権限しかありません（見るだけで、変更はできません）。"],
+["grant","/ɡrænt/","〔動〕与える，付与する（後ろに access が来る）","Grant write access to your team.","チームに書き込み権限を与えます。"],
+["permit","/pərˈmɪt/","〔動〕許可する（-ion を付けると permission）","Smoking is not permitted.","喫煙は禁止されています。"],
+["authorize","/ˈɔːθəraɪz/","〔動〕権限を与える，承認する（ログイン時の緑のボタン）","Authorize the app to access your account.","このアプリにあなたのアカウントへのアクセスを許可します。"]
+]},
+ghai2:{title:"GitHub & AI 必須単語 · 第2弾",tag:"必須単語",desc:"第1弾の次に、説明書・GitHub・AI ツールでよく見る 50 語。1日5語ずつで十分です。",words:[
+["folder","/ˈfoʊldər/","〔名〕フォルダー","Open the project folder.","プロジェクトのフォルダーを開きます。"],
+["path","/pæθ/","〔名〕パス（ファイルの場所）","Enter the path to the file.","ファイルのパスを入力します。"],
+["settings","/ˈsetɪŋz/","〔名〕設定（設定画面）","Open Settings and click Privacy.","設定を開いて「プライバシー」をクリックします。"],
+["account","/əˈkaʊnt/","〔名〕アカウント","Create a free account.","無料アカウントを作ります。"],
+["sign in","/ˌsaɪn ˈɪn/","〔句〕ログインする，サインインする","Sign in with your Google account.","Google アカウントでログインします。"],
+["password","/ˈpæswɝːd/","〔名〕パスワード","Enter your password.","パスワードを入力します。"],
+["upload","/ˈʌploʊd/","〔動〕アップロードする","Upload a photo from your computer.","パソコンから写真をアップロードします。"],
+["copy","/ˈkɑːpi/","〔動〕コピーする","Copy the code below.","下のコードをコピーします。"],
+["paste","/peɪst/","〔動〕貼り付ける","Paste the link here.","ここにリンクを貼り付けます。"],
+["select","/səˈlekt/","〔動〕選ぶ，選択する","Select the files you want to upload.","アップロードしたいファイルを選びます。"],
+["click","/klɪk/","〔動〕クリックする","Click the green button.","緑のボタンをクリックします。"],
+["browser","/ˈbraʊzər/","〔名〕ブラウザー","Open this link in your browser.","このリンクをブラウザーで開きます。"],
+["terminal","/ˈtɝːmɪnəl/","〔名〕ターミナル（コマンドを入力する黒い画面）","Open a terminal and type the command.","ターミナルを開いて、コマンドを入力します。"],
+["restart","/riˈstɑːrt/","〔動〕再起動する","Restart the app to apply the changes.","変更を反映するため、アプリを再起動します。"],
+["connect","/kəˈnekt/","〔動〕接続する，連携する","Connect your GitHub account.","GitHub アカウントを連携します。"],
+["replace","/rɪˈpleɪs/","〔動〕置き換える","Replace YOUR_KEY with your API key.","YOUR_KEY を自分の API キーに置き換えます。"],
+["latest","/ˈleɪtɪst/","〔形〕最新の","Make sure you have the latest version.","最新バージョンを使っているか確認してください。"],
+["automatically","/ˌɔːtəˈmætɪkli/","〔副〕自動的に","Your work is saved automatically.","作業内容は自動的に保存されます。"],
+["instead","/ɪnˈsted/","〔副〕代わりに","Use the new command instead.","代わりに新しいコマンドを使ってください。"],
+["compatible","/kəmˈpætəbəl/","〔形〕互換性のある，対応している","This app is compatible with iPhone.","このアプリは iPhone に対応しています。"],
+["troubleshoot","/ˈtrʌbəlʃuːt/","〔動〕問題を解決する，トラブルシューティングする","See Troubleshooting below.","下の「トラブルシューティング」を見てください。"],
+["environment","/ɪnˈvaɪrənmənt/","〔名〕環境（プログラムが動く条件）","Set up your development environment.","開発環境を準備します。"],
+["package","/ˈpækɪdʒ/","〔名〕パッケージ（ソフトのまとまり）","Install the package with npm.","npm でパッケージをインストールします。"],
+["dependency","/dɪˈpendənsi/","〔名〕依存関係（先に入れておく必要がある別のソフト）","Check that every dependency is installed.","依存するソフトがすべて入っているか確認します。"],
+["source code","/ˈsɔːrs koʊd/","〔名〕ソースコード","The source code is available on GitHub.","ソースコードは GitHub で見られます。"],
+["open source","/ˌoʊpən ˈsɔːrs/","〔形〕オープンソースの（コードが公開されていて無料で使える）","This is an open source project.","これはオープンソースのプロジェクトです。"],
+["README","/ˈriːd miː/","〔名〕README（プロジェクトの説明ファイル）","Read the README before you start.","始める前に README を読みます。"],
+["pull","/pʊl/","〔動〕プルする（GitHub の新しい内容をパソコンに取り込む）","Pull the latest changes before you start.","始める前に最新の変更をプルします。"],
+["conflict","/ˈkɑːnflɪkt/","〔名〕衝突，コンフリクト","Resolve the merge conflict first.","まずマージの衝突を解決します。"],
+["review","/rɪˈvjuː/","〔動〕レビューする，確認する；〔名〕レビュー","Please review my pull request.","私のプルリクエストをレビューしてください。"],
+["comment","/ˈkɑːment/","〔名〕コメント；〔動〕コメントする","Leave a comment below.","下にコメントを残してください。"],
+["star","/stɑːr/","〔動〕スターを付ける（お気に入り登録）","Star this repository if you like it.","気に入ったらこのリポジトリにスターを付けてください。"],
+["workflow","/ˈwɝːkfloʊ/","〔名〕ワークフロー（自動で実行される一連の手順）","This workflow runs every time you push.","このワークフローはプッシュするたびに実行されます。"],
+["history","/ˈhɪstəri/","〔名〕履歴","View the commit history.","コミット履歴を見ます。"],
+["revert","/rɪˈvɝːt/","〔動〕元に戻す（以前の状態に戻す）","Revert this commit to undo the change.","このコミットを取り消して、変更を元に戻します。"],
+["undo","/ʌnˈduː/","〔動〕元に戻す（直前の操作を取り消す）","Press Ctrl+Z to undo.","Ctrl+Z で元に戻します。"],
+["public","/ˈpʌblɪk/","〔形〕公開の","This repository is public.","このリポジトリは公開されています。"],
+["private","/ˈpraɪvət/","〔形〕非公開の，プライベートの","Make the repository private.","リポジトリを非公開にします。"],
+["owner","/ˈoʊnər/","〔名〕所有者，オーナー","Only the owner can delete this.","これを削除できるのは所有者だけです。"],
+["agent","/ˈeɪdʒənt/","〔名〕エージェント（自分で作業を進める AI）","The agent can edit files for you.","エージェントが代わりにファイルを編集してくれます。"],
+["context","/ˈkɑːntekst/","〔名〕コンテキスト（AI が覚えていられる会話の内容）","The model forgets things outside its context.","コンテキストに入らない内容は、モデルは忘れてしまいます。"],
+["chat","/tʃæt/","〔名〕チャット，会話；〔動〕チャットする","Start a new chat.","新しいチャットを始めます。"],
+["input","/ˈɪnpʊt/","〔名〕入力（あなたが渡す内容）","Type your input in the box.","枠の中に入力します。"],
+["image","/ˈɪmɪdʒ/","〔名〕画像","Upload an image and ask a question about it.","画像をアップロードして、それについて質問します。"],
+["usage","/ˈjuːsɪdʒ/","〔名〕使用量","Check your usage on the billing page.","請求ページで使用量を確認します。"],
+["plan","/plæn/","〔名〕プラン，料金プラン","Choose the plan that fits you.","自分に合ったプランを選びます。"],
+["upgrade","/ˈʌpɡreɪd/","〔動〕アップグレードする","Upgrade to get more features.","アップグレードすると、もっと多くの機能が使えます。"],
+["assistant","/əˈsɪstənt/","〔名〕アシスタント","Ask the AI assistant for help.","AI アシスタントに助けを求めます。"],
+["plugin","/ˈplʌɡɪn/","〔名〕プラグイン（機能を追加するソフト）","Install the plugin to add new features.","プラグインを入れて、新しい機能を追加します。"],
+["accurate","/ˈækjərət/","〔形〕正確な","AI answers are not always accurate.","AI の答えがいつも正確とは限りません。"]
+]},
+class2:{title:"授業で習った単語 · 第2回（12月14〜16日）",tag:"授業の単語",desc:"授業で習った単語：問題の解決、設定、提案、エラー、確認、決定、必要、返事、賛成、拒否。文ごと覚えれば十分です。",words:[
+["resolve","/rɪˈzɑːlv/","〔動〕解決する（硬い言い方。問題を片付ける）","The issue has been resolved.","この問題は解決しました。"],
+["result","/rɪˈzʌlt/","〔名〕結果","Check the result below.","下の結果を見てください。"],
+["problem","/ˈprɑːbləm/","〔名〕問題（困りごと）","If the problem continues, contact support.","問題が続く場合は、サポートに連絡してください。"],
+["solve","/sɑːlv/","〔動〕解決する（答えを見つける；solve a problem）","This update solves the problem.","この更新で問題が解決します。"],
+["address","/əˈdres/","〔動〕対処する，取り組む（硬い言い方）","We will address this issue in the next release.","この問題には次のリリースで対処します。"],
+["deal with","/ˈdiːl wɪð/","〔句〕対処する，処理する（話し言葉）","I'll deal with it tomorrow.","明日対応します。"],
+["set","/set/","〔動〕設定する（1項目ずつ：set A to B）","Set the language to English.","言語を英語に設定します。"],
+["suggest","/səɡˈdʒest/","〔動〕提案する（軽い言い方）","I suggest restarting the app.","アプリの再起動をおすすめします。"],
+["recommend","/ˌrekəˈmend/","〔動〕すすめる，推奨する（説明書で一番よく見る）","We recommend using the latest version.","最新バージョンの使用をおすすめします。"],
+["advise","/ədˈvaɪz/","〔動〕忠告する（注意を促す強めの言い方；発音は「ズ」）","You are advised to back up your data.","データのバックアップをおすすめします。"],
+["propose","/prəˈpoʊz/","〔動〕提案する（正式に案を出す）","I propose a new design.","新しいデザインを提案します。"],
+["suggestion","/səɡˈdʒestʃən/","〔名〕提案","Do you have any suggestions?","何か提案はありますか？"],
+["recommendation","/ˌrekəmenˈdeɪʃən/","〔名〕推奨，おすすめ","Here are our recommendations.","おすすめは以下のとおりです。"],
+["advice","/ədˈvaɪs/","〔名〕助言，アドバイス（名詞；発音は「ス」）","Thanks for your advice.","アドバイスをありがとう。"],
+["proposal","/prəˈpoʊzəl/","〔名〕提案書，案","Please read the proposal.","提案書を読んでください。"],
+["tip","/tɪp/","〔名〕ちょっとしたコツ，ヒント","Tip: Press Ctrl+S to save.","ヒント：Ctrl+S で保存できます。"],
+["required","/rɪˈkwaɪrd/","〔形〕必須の（* Required は入力必須）","Node.js 18 or later is required.","Node.js 18 以降が必要です。"],
+["recommended","/ˌrekəˈmendɪd/","〔形〕推奨の（そうするのが望ましい）","8 GB of memory is recommended.","8 GB のメモリを推奨します。"],
+["suggested","/səɡˈdʒestɪd/","〔形〕提案された","Review the suggested changes.","提案された変更を確認します。"],
+["should","/ʃʊd/","〔助動〕…すべきだ，…したほうがいい","You should restart your computer.","パソコンを再起動したほうがいいです。"],
+["mistake","/mɪˈsteɪk/","〔名〕間違い，ミス（人がするミス；make a mistake）","Sorry, I made a mistake.","すみません、間違えました。"],
+["occur","/əˈkɝː/","〔動〕起こる（硬い言い方。エラーメッセージでよく見る）","An error occurred.","エラーが発生しました。"],
+["happen","/ˈhæpən/","〔動〕起こる（日常の言い方）","What happened?","何があったの？"],
+["try","/traɪ/","〔動〕試す，やってみる（日常）","Please try again.","もう一度試してください。"],
+["attempt","/əˈtempt/","〔動〕〔名〕試み（硬い言い方。ソフトの表示でよく見る）","Too many failed attempts.","失敗した回数が多すぎます。"],
+["check","/tʃek/","〔動〕確認する，見てみる","Check your internet connection.","インターネット接続を確認してください。"],
+["confirm","/kənˈfɝːm/","〔動〕確定する，確認する（最後に「これでOK」と言う）","Please confirm your email address.","メールアドレスを確認してください。"],
+["decide","/dɪˈsaɪd/","〔動〕決める（一番よく使う）","I decided to learn English.","英語を勉強することに決めました。"],
+["decision","/dɪˈsɪʒən/","〔名〕決定，決断（make a decision）","It's your decision.","決めるのはあなたです。"],
+["choose","/tʃuːz/","〔動〕選ぶ（いくつかの中から1つ）","Choose a plan.","プランを選びます。"],
+["choice","/tʃɔɪs/","〔名〕選択，選択肢","You have two choices.","選択肢は2つあります。"],
+["determine","/dɪˈtɝːmɪn/","〔動〕決定する（硬い言い方：…によって決まる）","The price is determined by usage.","料金は使用量によって決まります。"],
+["determined","/dɪˈtɝːmɪnd/","〔形〕決心している（語尾は mind と読む）","I'm determined to learn English.","英語をしっかり身につけると決心しています。"],
+["determination","/dɪˌtɝːmɪˈneɪʃən/","〔名〕決意","Learning needs determination.","学ぶには決意が必要です。"],
+["make up one's mind","/meɪk ʌp maɪnd/","〔句〕決心する（話し言葉）","I can't make up my mind.","なかなか決められません。"],
+["final","/ˈfaɪnəl/","〔形〕最終的な","This is my final decision.","これが私の最終決定です。"],
+["need","/niːd/","〔動〕〔名〕必要（とする）（一番よく使う）","You need an account to continue.","続けるにはアカウントが必要です。"],
+["requirement","/rɪˈkwaɪrmənt/","〔名〕要件，必要条件","Check the system requirements.","動作環境（システム要件）を確認します。"],
+["request","/rɪˈkwest/","〔名〕〔動〕依頼，リクエスト（する）","Your request has been sent.","リクエストを送信しました。"],
+["demand","/dɪˈmænd/","〔名〕需要；〔動〕強く求める","Demand is high this month.","今月は需要が高いです。"],
+["necessary","/ˈnesəseri/","〔形〕必要な","Restart if necessary.","必要なら再起動してください。"],
+["essential","/ɪˈsenʃəl/","〔形〕欠かせない，最も基本的な","Essential tools for beginners","初心者に欠かせないツール"],
+["must","/mʌst/","〔助動〕…しなければならない（強い言い方）","Passwords must be at least 8 characters.","パスワードは8文字以上にしてください。"],
+["have to","/ˈhæf tə/","〔句〕…しなければならない（話し言葉）","I have to go now.","もう行かなくちゃ。"],
+["answer","/ˈænsər/","〔動〕〔名〕答える，答え（質問に答える）","Please answer the question.","質問に答えてください。"],
+["reply","/rɪˈplaɪ/","〔動〕〔名〕返信（する）（メッセージ・メール・コメントに）","Reply to this comment.","このコメントに返信します。"],
+["respond","/rɪˈspɑːnd/","〔動〕応答する，反応する（パソコンが反応しない時にも使う）","The app is not responding.","アプリが応答していません。"],
+["response","/rɪˈspɑːns/","〔名〕応答；（AI の）回答","The AI's response was helpful.","AI の回答は役に立ちました。"],
+["react","/riˈækt/","〔動〕反応する","How did he react?","彼はどんな反応だった？"],
+["reaction","/riˈækʃən/","〔名〕反応；リアクション（絵文字での反応）","Add a reaction to this comment.","このコメントにリアクションを付けます。"],
+["feedback","/ˈfiːdbæk/","〔名〕フィードバック，意見","Send us your feedback.","ご意見をお寄せください。"],
+["responsive","/rɪˈspɑːnsɪv/","〔形〕反応が速い；（ウェブページが）画面に合わせて変わる","This website is responsive.","このサイトはスマホにもパソコンにも合わせて表示されます。"],
+["agree","/əˈɡriː/","〔動〕同意する（agree with 人，agree to 規約）","I agree to the Terms of Service.","利用規約に同意します。"],
+["disagree","/ˌdɪsəˈɡriː/","〔動〕反対する，同意しない","I disagree.","私は反対です。"],
+["agreement","/əˈɡriːmənt/","〔名〕契約，合意","Read the user agreement.","利用契約を読みます。"],
+["accept","/əkˈsept/","〔動〕受け入れる","Accept all cookies.","すべての Cookie を受け入れます。"],
+["approve","/əˈpruːv/","〔動〕承認する（権限のある人が OK を出す）","The reviewer approved your changes.","レビュー担当者があなたの変更を承認しました。"],
+["approval","/əˈpruːvəl/","〔名〕承認","Waiting for approval.","承認待ちです。"],
+["consent","/kənˈsent/","〔名〕〔動〕同意（する）（硬い言い方。個人情報についてが多い）","We need your consent to use your data.","データを使うにはあなたの同意が必要です。"],
+["in favor of","/ɪn ˈfeɪvər əv/","〔句〕…に賛成して","I'm in favor of this plan.","この計画に賛成です。"],
+["refuse","/rɪˈfjuːz/","〔動〕拒否する（やろうとしない）","The server refused the connection.","サーバーが接続を拒否しました。"],
+["refusal","/rɪˈfjuːzəl/","〔名〕拒否","His refusal surprised me.","彼が断ったので驚きました。"],
+["reject","/rɪˈdʒekt/","〔動〕拒否する，却下する（受け取らない・採用しない）","Reject all cookies.","すべての Cookie を拒否します。"],
+["rejection","/rɪˈdʒekʃən/","〔名〕拒否，不採用","I got a rejection email.","不採用のメールが来ました。"],
+["decline","/dɪˈklaɪn/","〔動〕丁寧に断る","Decline the invitation.","招待を辞退します。"],
+["deny","/dɪˈnaɪ/","〔動〕拒否する；否定する（過去形 denied）","Access denied.","アクセスが拒否されました。"],
+["oppose","/əˈpoʊz/","〔動〕反対する（硬い言い方）","Many people oppose the plan.","多くの人がその計画に反対しています。"],
+["object","/əbˈdʒekt/","〔動〕反対する（後ろにアクセント。前にアクセントだと名詞「物」）","I object to this change.","この変更に反対です。"],
+["objection","/əbˈdʒekʃən/","〔名〕反対意見","Any objections?","反対意見はありますか？"],
+["against","/əˈɡenst/","〔前〕…に反対して","I'm against this idea.","この考えには反対です。"],
+["fifteen","/ˌfɪfˈtiːn/","15（後ろにアクセント；-teen は十いくつ）","Wait fifteen minutes.","15分待ってください。"],
+["fifty","/ˈfɪfti/","50（前にアクセント；-ty は何十）","Set the volume to fifty percent.","音量を50%にします。"]
+]}};
+// 例句里要加粗的那个词（require → requires，delete → Deleted）
+const rawIn=(ex,w)=>{const m=ex.match(new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[a-z]*","i"));return m?m[0]:w};
+const wlCount=id=>Object.values(S.book).filter(v=>v.list===id||(v.also||[]).includes(id)).length;
+const addList=id=>{const L=WL[id],now=Date.now();let n=0;
+  // 第1个词的 added 最大，单词本按新到旧排列时正好从第1个开始
+  L.words.forEach(([w,ip,zh,ex,exz],i)=>{const b=S.book[w];
+    if(b){if(!b.list){b.list=id;n++}else if(b.list!==id&&!(b.also||[]).includes(id)){b.also=[...(b.also||[]),id];n++}return}
+    S.book[w]={added:now-i,ms:false,sent:ex,raw:rawIn(ex,w),sentJa:exz,src:L.title,list:id,ipa:ip,ja:zh};n++});
+  save();refresh();toast(n?`${n} 語を追加しました`:"これらの単語はもう全部単語帳にあります")};
+const delList=id=>{for(const[w,v]of Object.entries(S.book)){if(v.also){v.also=v.also.filter(l=>l!==id);if(!v.also.length)delete v.also}
+    if(v.list===id){if(v.also&&v.also.length){v.list=v.also.shift();if(!v.also.length)delete v.also}else if(v.zh||v.ja)delete S.book[w];else delete v.list}}save();refresh();toast("この単語リストを単語帳から外しました")};
+let onlyList=false;
+const renderWL=()=>{$("wlBox").innerHTML=Object.entries(WL).map(([id,L])=>{const n=wlCount(id),N=L.words.length;
+  return `<div class="wl"><h3>${esc(L.title)}</h3><p class="st">${esc(L.desc)}</p>
+  <p class="st">全 ${N} 語${n?`（単語帳にあるのは ${n} 語）`:""}</p>
+  <div class="acts">${n<N?`<button class="pill" data-wladd="${id}" style="background:var(--acc);border-color:var(--acc);color:#fff">${N-n} 語を単語帳に入れる</button>`:`<span class="st" style="margin:0">✓ 全部入っています</span>`}
+  ${n?`<button class="pill" data-wldel="${id}">この単語リストを単語帳から外す</button>`:""}</div></div>`}).join("")};
+
+/* ---------- 单词本操作 ---------- */
+const addBook=(w,on)=>{if(on){if(!S.book[w]){const x=A&&A.words.get(w);const st=x?sentOf(x.si,x.raw):{t:"",raw:w};
+    S.book[w]={added:Date.now(),ms:false,sent:st.t,raw:st.raw,src:A&&S.cur?(S.arts.find(a=>a.id===S.cur)||{}).title||"":"",srcId:A&&S.cur||""}}}
+  else delete S.book[w];save();refresh()};
+const setKnown=w=>{S.known[w]=Date.now();delete S.forced[w];save();refresh();toast(`覚えました：${w} は知っている単語`)};
+const setMs=(w,on)=>{if(S.book[w]){S.book[w].ms=on;save();refresh()}};
+
+/* ---------- 翻译 ---------- */
+const curArt=()=>S.arts.find(a=>a.id===S.cur);
+// 翻译语言：zh＝中文（保存在 art.zh），ja＝日文（保存在 art.ja）
+const TLS={zh:{name:"中国語",code:"zh-CN",lang:"zh-CN"},ja:{name:"日本語",code:"ja",lang:"ja"}};
+const tk=()=>"ja";
+const manualTr=a=>a&&a[tk()+"Src"]==="manual"?(a[tk()]||[]).join("\n"):"";
+const tlLabels=()=>{const n=TLS[tk()].name;$("zhSum").textContent=`（任意）${n}訳を自分で貼り付ける`;$("zhTxt").placeholder=`ここに${n}訳を貼り付けてください…`;$("zhHint").textContent=`空のままなら自動で翻訳します。自分で貼り付ける場合は、英文と${n}訳の段落を1対1で対応させてください（1段落1行）。`};
+const TR={busy:false,n:0,err:""};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const getJSON=async(u,ms=15000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(u,{signal:c.signal,referrerPolicy:"no-referrer"});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
+  catch(e){throw new Error(e.name==="AbortError"?"時間切れ":(/fetch|load failed|network/i.test(e.message||"")?"つながりません（ブロックされたか、一時的に制限されています）":(e.message||"ネットワークエラー")))}finally{clearTimeout(t)}};
+// 谷歌翻译（免费接口）
+const viaGoogle=async(q,tl)=>{const j=await getJSON("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl="+tl+"&dt=t&q="+encodeURIComponent(q));
+  const z=(j&&j[0]||[]).map(x=>x&&x[0]||"").join("");if(!z)throw new Error("Google から結果が返ってきませんでした");return z};
+// MyMemory（免费翻译服务，每天有字数上限）
+const viaMyMemory=async(q,tl)=>{const j=await getJSON("https://api.mymemory.translated.net/get?langpair=en|"+tl+"&q="+encodeURIComponent(q));
+  const z=j&&j.responseData&&j.responseData.translatedText;
+  if(!z||+j.responseStatus!==200||/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(z))throw new Error(+j.responseStatus===429?"MyMemory の今日の無料枠を使い切りました":"MyMemory から結果が返ってきませんでした");return z};
+const ENG={google:{fn:viaGoogle,max:800,name:"Google 自動翻訳"},mymemory:{fn:viaMyMemory,max:450,name:"MyMemory 自動翻訳"}};
+const chunks=(t,max)=>{if(t.length<=max)return[t];const out=[];let cur="";
+  for(let piece of t.match(/[^.!?;]+[.!?;]*\s*/g)||[t]){while(piece.length>max){const cut=piece.lastIndexOf(" ",max)>max/2?piece.lastIndexOf(" ",max):max;if(cur){out.push(cur);cur=""}out.push(piece.slice(0,cut));piece=piece.slice(cut)}
+    if((cur+piece).length>max&&cur){out.push(cur);cur=""}cur+=piece}if(cur)out.push(cur);return out};
+const trPara=async(text,eng,tl)=>{const E=ENG[eng];let z="";for(const c of chunks(text,E.max)){let r;
+    try{r=await E.fn(c,tl)}catch(e){await sleep(1500);r=await E.fn(c,tl)}z+=r;await sleep(200)}return z};
+const translate=async()=>{const art=curArt();if(!art||!A||TR.busy)return;
+  const k=tk(),tl=TLS[k].code;
+  TR.busy=true;TR.err="";const id=art.id;const zh=(art[k]||[]).slice(0,A.paras.length);TR.n=zh.filter(Boolean).length;renderRead();
+  const errs=[];
+  for(const eng of ["google","mymemory"]){
+    try{for(let i=0;i<A.paras.length;i++){if(zh[i])continue;const[ps,pe]=A.paras[i];
+        zh[i]=await trPara(A.text.slice(ps,pe),eng,tl);TR.n=zh.filter(Boolean).length;
+        art[k]=zh.slice();art[k+"Src"]=eng;if(S.cur!==id||tk()!==k)throw new Error("moved");renderRead()}
+      errs.length=0;break}
+    catch(e){if(e.message==="moved"){save();TR.busy=false;renderRead();autoTr();return}errs.push(ENG[eng].name.replace(" 自動翻訳","")+"："+e.message);if(zh.some(Boolean)){art[k]=zh.slice();art[k+"Src"]=art[k+"Src"]||eng}}
+  }
+  if(errs.length)TR.err=(navigator.onLine===false?"ネットにつながっていないため、自動翻訳できません。":"自動翻訳に失敗しました。")+"（"+errs.join("；")+"）";
+  save();TR.busy=false;renderRead()};
+const autoTr=()=>{const art=curArt(),k=tk();if(S.auto!==false&&art&&!(art[k]&&art[k].filter(Boolean).length))translate()};
+
+/* ---------- 渲染 ---------- */
+let tab="read",sortHard=false,filt="todo",quiz=false,selW=null;
+var HL=null,selPh=null; // HL：翻译里要高亮的 {pi:第几段, w:单词, ph:词组}
+const renderRead=()=>{
+  document.querySelectorAll("[data-tl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tl===tk())));tlLabels();
+  if(!A){$("editor").hidden=false;$("reader").hidden=true;return}
+  $("editor").hidden=true;$("reader").hidden=false;
+  const k=tk(),T=TLS[k],art=curArt(),zh=(art&&art[k])||[],src=art&&art[k+"Src"];const lay=S.lay||(innerWidth>=720?"lr":"tb");
+  $("read").className="paras lay-"+lay;document.querySelectorAll("[data-lay]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lay===lay)));
+  let ti=0,h="";
+  A.paras.forEach(([ps,pe],pi)=>{let e="",p=ps;
+    while(ti<A.toks.length&&A.toks[ti].s<ps)ti++;
+    while(ti<A.toks.length&&A.toks[ti].e<=pe){const t=A.toks[ti++];e+=esc(A.text.slice(p,t.s));const raw=A.text.slice(t.s,t.e);
+      if(t.w&&!(t.name&&!isNew(t.w))){const inb=S.book[t.w],cls=inb&&!inb.ms?" bk":(!inb&&isNew(t.w)&&!t.name?" nw":"");
+        const pc=t.ph?(S.book[t.ph]&&!S.book[t.ph].ms?" ph phb":" ph"):"",pd=t.ph?` data-ph="${esc(t.ph)}"`:"";
+        e+=`<span class="t${cls}${pc}${selW===t.w?" sel":""}" tabindex="0" data-w="${esc(t.w)}" data-raw="${esc(raw)}"${pd}>${esc(raw)}</span>`}
+      else e+=`<span class="t${t.ph?" ph":""}" data-sayraw="${esc(raw)}">${esc(raw)}</span>`;p=t.e}
+    e+=esc(A.text.slice(p,pe));
+    const z=zh[pi];const zt=z?esc(z):(TR.busy?"翻訳中…":(lay==="en"?"":"（まだ翻訳がありません）"));
+    h+=`<div class="pr"><div class="en" lang="en">${e}</div><div class="zh${z?"":" wait"}" lang="${T.lang}">${zt}</div>${sayBtn(A.text.slice(ps,pe).trim())}</div>`});
+  $("read").innerHTML=h;if(HL)hlApply();
+  const done=zh.filter(Boolean).length;
+  $("trbar").innerHTML=TR.busy?`翻訳中… ${TR.n}/${A.paras.length} 段落`:
+    (TR.err?`<span>${esc(TR.err)}</span><button class="pill" id="trRetry">翻訳し直す</button><button class="pill" id="trManual">訳を自分で貼り付ける</button>`:
+    (done?`<span>${T.name}：${src==="manual"?"自分で貼り付けた訳":((ENG[src]||ENG.google).name)}</span><button class="pill" id="trManual">訳を修正</button>${src!=="manual"?`<button class="pill" id="trRetry">翻訳し直す</button>`:""}`:
+    `<button class="pill" id="trRetry">自動翻訳</button><button class="pill" id="trManual">訳を自分で貼り付ける</button>`));
+  const nw=newWords().length,uniq=A.words.size;
+  $("stat").innerHTML=`<span>単語の種類 <b>${uniq}</b></span><span>知らない単語 <b>${nw}</b></span><span>知らない単語の割合 <b>${uniq?Math.round(nw/uniq*100):0}%</b></span><span>レベル：${esc((LEVELS.find(l=>l[0]===S.level)||[,"高校"])[1])}</span>`;
+};
+const renderList=()=>{
+  const ws=newWords();$("nList").textContent=ws.length?`(${ws.length})`:"";
+  $("listCtl").hidden=!A;
+  if(!A){$("listInfo").textContent="まず「文章」に英文を貼り付けてください。";$("list").innerHTML="";return}
+  $("listInfo").textContent=ws.length?`この文章には知らないかもしれない単語が ${ws.length} 語あります。チェックを入れると単語帳に入ります。知っている単語は「知ってる」を押すと、次から出てきません。`:"この文章には、あなたのレベルを超える単語は見つかりませんでした。";
+  if(sortHard)ws.sort((a,b)=>(DM.get(b.w)[4]||99999)-(DM.get(a.w)[4]||99999));else ws.sort((a,b)=>a.first-b.first);
+  $("list").innerHTML=ws.map(x=>{const st=sentOf(x.si,x.raw),inb=!!S.book[x.w];
+    return `<div class="it${inb?" in":""}"><label class="pick" title="単語帳に入れる"><input type="checkbox" data-add="${esc(x.w)}" ${inb?"checked":""} aria-label="${esc(x.w)} を単語帳に入れる"></label>
+    <div><span class="w" lang="en">${esc(x.w)}</span>${ipa(x.w)}${lvTag(x.w)}${x.count>1?`<span class="lv">${x.count} 回出現</span>`:""}
+    <div class="mean">${esc(mean(x.w))}</div><div class="sent" lang="en">${sentHTML(st.t,st.raw)}</div>
+    <div class="acts"><button class="pill" data-known="${esc(x.w)}">知ってる（もう印を付けない）</button></div></div>${sayBtn(x.w)}</div>`}).join("");
+};
+var bQ="";
+/* ---------- 单词本按来源分开：文章里的词 / 现成词表 / 导入的词（每一批导入分开） ---------- */
+// 一个词也可能同时属于两种（比如文章里加过，后来词表里又有）
+const impName=v=>String(v.src||"").replace(/\s*No\.?\s*\d+.*$/i,"").trim()||v.tag||"インポートした単語";
+const srcKeys=v=>{const k=new Set();[v.list,...(v.also||[])].forEach(l=>{if(l)k.add(WL[l]?"wl":"imp:"+l)});if(v.srcId||!v.list)k.add("art");return [...k]};
+var bSrc=readLS(KEY+":bsrc","all");
+const inSrc=v=>bSrc==="all"||srcKeys(v).includes(bSrc);
+const setSrc=s=>{bSrc=s;try{localStorage.setItem(KEY+":bsrc",JSON.stringify(s))}catch(e){}};
+const renderSrc=every=>{const n={all:every.length,art:0,wl:0},imp=new Map();
+  every.forEach(([,v])=>srcKeys(v).forEach(k=>{if(k.startsWith("imp:")){if(!imp.has(k))imp.set(k,{n:0,name:""});const x=imp.get(k);x.n++;
+    if(!x.name&&v.list===k.slice(4))x.name=impName(v)}else n[k]++})); // 名字只从这批自己的词里取
+  imp.forEach(x=>{if(!x.name)x.name="インポートした単語"});
+  const opts=[["all","すべて"],["art","文章の単語"],["wl","用意された単語リスト"],...[...imp].map(([k,x])=>[k,"インポート："+x.name])];
+  if(!opts.some(o=>o[0]===bSrc)||(bSrc!=="all"&&!(n[bSrc]||(imp.get(bSrc)||{}).n)))setSrc("all");
+  $("srcBar").hidden=every.length===0;
+  $("srcBar").innerHTML=`<span class="st" style="margin:0;align-self:center">入手元：</span>`+opts.map(([k,t])=>{const c=k.startsWith("imp:")?imp.get(k).n:n[k];
+    return (k==="all"||c)?`<button class="b2" data-src="${esc(k)}" aria-pressed="${bSrc===k}">${esc(t)} ${c}</button>`:""}).join("")+
+    (bSrc.startsWith("imp:")?`<button class="pill" data-impdel="${esc(bSrc.slice(4))}">このインポート分を削除</button>`:"")};
+const delImp=id=>{for(const[w,v]of Object.entries(S.book)){
+    if(v.also){v.also=v.also.filter(l=>l!==id);if(!v.also.length)delete v.also}
+    if(v.list!==id)continue;
+    if(v.also&&v.also.length){v.list=v.also.shift();if(!v.also.length)delete v.also} // 还属于别的词表：留下
+    else if(v.srcId){["list","zh","ja","sentJa","ipa","src","tag"].forEach(k=>delete v[k])} // 文章里也加过的词，留下文章那一份
+    else delete S.book[w]}
+  setSrc("all");save();refresh();toast("このインポート分を削除しました")};
+const renderBook=()=>{
+  const every=Object.entries(S.book);
+  $("nBook").textContent=every.length?`(${every.length})`:"";
+  renderSrc(every);
+  const all=every.filter(([,v])=>inSrc(v));const done=all.filter(([,v])=>v.ms).length; // 只算当前来源里的词
+  document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
+  document.querySelector('[data-f="todo"]').textContent=`まだ覚えていない ${all.length-done}`;
+  document.querySelector('[data-f="done"]').textContent=`覚えた ${done}`;
+  if(!$("wlBox").hidden)renderWL();
+  let ls=all.filter(([,v])=>(filt==="all"||(filt==="done"?v.ms:!v.ms))).sort((a,b)=>b[1].added-a[1].added);
+  // 检索：英文看单词和例句，中文看释义和例句翻译
+  const q=bQ.trim().toLowerCase();
+  if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,v.jaNote].some(t=>t&&String(t).toLowerCase().includes(q)))
+    .sort((a,b)=>(b[0].toLowerCase().startsWith(q)?2:b[0].toLowerCase().includes(q)?1:0)-(a[0].toLowerCase().startsWith(q)?2:a[0].toLowerCase().includes(q)?1:0));
+  $("bqX").hidden=!q;$("bqN").textContent=q?`${ls.length} 件見つかりました`:"";
+  const pn=PK.size;[...PK].forEach(w=>{if(!S.book[w])PK.delete(w)});if(PK.size!==pn)savePK();pkCount();if(showTbl)renderTbl();
+  document.querySelectorAll("[data-bs]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.bs===bSort)));
+  if(bSort!=="time"&&!q)ls.sort((a,b)=>a[0].localeCompare(b[0]));
+  const one=([w,v])=>`<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
+    <div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}
+    <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}
+    <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
+    <div class="rc">${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:`<button class="say" data-say="${esc(jaSay(mean(w)))}" data-l="ja" aria-label="日本語で読む">${ico}</button>`}${artOf(v)?`<button class="goArt" data-goart="${esc(w)}" aria-label="元の文章へ" title="この文がある文章に移動します">元の文</button>`:""}</div></div>`;
+  let body="";
+  if(bSort==="cat"){const G=new Map();ls.forEach(e=>{const c=catOf(e[0]);if(!G.has(c))G.set(c,[]);G.get(c).push(e)});
+    const order=[...new Set([...CATS.map(c=>c[0]),...POSCAT.map(c=>c[1]),"その他"])];
+    body=order.filter(c=>G.has(c)).map(c=>`<h3 class="grp">${esc(c)}<small>${G.get(c).length} 語</small></h3>${G.get(c).map(one).join("")}`).join("")}
+  else body=ls.map(one).join("");
+  $("book").innerHTML=ls.length?body
+    :`<div class="empty">${q?`「${esc(bQ.trim())}」は見つかりませんでした。`:all.length?"ここには単語がありません。":"単語帳はまだ空です。単語リストでチェックを入れるか、文章の単語を押して「単語帳に入れる」を押してください。上の「用意された単語リストを追加」もどうぞ。"}</div>`;
+};
+/* ---------- 单词本排序：添加时间 / 字母 / 按类别 ---------- */
+let bSort=readLS(KEY+":bs","time");
+$("bq").addEventListener("input",e=>{bQ=e.target.value;arStop();renderBook()});
+$("bqX").onclick=()=>{bQ="";$("bq").value="";arStop();renderBook();$("bq").focus()};
+// 按中文意思里的关键词大致分类（离线判断，不一定百分之百准）
+const CATS=[
+ ["パソコンとネット","ファイル|プログラム|ソフト|サイト|ネット|ウェブ|コード|コマンド|パソコン|コンピューター|データ|サーバー|インストール|ダウンロード|アップロード|アカウント|パスワード|ログイン|アプリ|バージョン|リポジトリ|ブランチ|設定|システム|ターミナル|ブラウザー|モデル|プログラミング|実行|編集|削除|保存|画面|ボタン|記憶装置|機器|機能|ユーザー|権限|許可|プラグイン|ツール|テスト|エラー|更新|同期|リンク|メール|入力|出力|電子|通信|技術"],
+ ["人と関係","両親|父|母|友人|友達|子供|子ども|兄弟|姉妹|妻|夫|親戚|隣人|同僚|客|先生|教師|生徒|学生|医者|社員|家族|祖父|祖母|人々|男|女|赤ん坊|お互い|他人|見知らぬ人|会員|メンバー|主人"],
+ ["体と健康","体|身体|頭|手|足|目|耳|口|心臓|病気|健康|病院|薬|痛|傷|けが|血|皮膚|呼吸|眠|睡眠"],
+ ["気持ちと性格","愛|好き|嫌|憎|恐|怖|うれし|楽し|幸福|幸せ|悲し|怒|心配|不安|感じ|感情|気分|性格|親切|勇敢|誇り|恥ずかし|驚|希望|満足|失望|孤独|緊張|忍耐|正直|優し"],
+ ["家と暮らし","家|住宅|部屋|アパート|寝室|台所|居間|家具|衣服|服|たんす|ベッド|窓|戸|ドア|バルコニー|浴室|机|いす|ソファー|床|天井|壁|食べ物|食|飲|料理|果物|飲み物|買い物"],
+ ["時間と頻度","時間|時|日々|毎日|今日|明日|昨日|1日|年|月|週|朝|夜|晩|時間|分|しばしば|いつも|時々|すぐ|期間|以前|以後|最近|将来|過去|かつて|永遠|日付"],
+ ["場所と方向","場所|都市|町|国|通り|道|地点|位置|方向|近く|遠く|そば|中|外|区域|地域|地方|世界|東|西|南|北"],
+ ["仕事と勉強","仕事|職業|会社|勉強|学習|学校|試験|会議|計画|事業|商売|お金|金|値段|価格|費用|料金|買|売|支払|経済|報告|管理|経営|授業|知識|研究|練習"],
+ ["自然と天気","天気|雨|雪|風|山|川|海|湖|木|花|草|動物|鳥|魚|植物|自然|太陽|月|星|空気|森|土地"],
+ ["数と程度","巨大|広大|広い|大量|たくさん|多く|少し|少量|非常に|きわめて|全部|すべて|いくつか|それぞれ|数|数字|大きさ|サイズ|ほとんど|完全に|わずか"],
+];
+const POSCAT=[["動","動作（動詞）"],["形","様子（形容詞）"],["副","やり方（副詞）"],["名","もの（名詞）"]];
+const catOf=w=>{const m=String(mean(w)),first=m.split(/[；;]/).slice(0,2).join("；");
+  let best="",bn=0;for(const[c,k]of CATS){const re=new RegExp(k,"g"),n=(first.match(re)||[]).length*2+(m.match(re)||[]).length;if(n>bn){bn=n;best=c}}
+  if(best)return best;const p=(m.match(/^\s*〔([^〕]+)〕/)||[])[1];const q=POSCAT.find(x=>x[0]===p);if(q)return q[1];
+  return"その他"};
+
+/* ---------- 单词本自动朗读 ---------- */
+// 每个词：正常速度读 1 遍 → 慢速读 2 遍 → 读中文释义 → 例句正常读 1 遍 → 慢速 1 遍 → 停一下 → 下一个词
+let AR=null;
+const say1=(text,lang,rate)=>new Promise(ok=>{text=String(text||"").trim();if(!syn||!text)return ok();let done=false,t=0;
+  const f=()=>{if(!done){done=true;clearTimeout(t);ok()}};
+  try{const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang]||"zh-CN";const v=voiceFor(lang);if(v)u.voice=v;u.rate=rate;
+    u.onend=u.onerror=f;t=setTimeout(f,3000+text.length*(lang==="en"?160:320)/rate);syn.speak(u)}catch(e){f()}});
+// AR={ws:单词顺序, i:第几个词, step:这个词读到第几步, paused:是否暂停, run:每次开始/继续都加 1，用来让旧的朗读停下}
+let arSlow=readLS(KEY+":arslow",0.45); // 慢速 = 正常语速 × arSlow
+const arShow=()=>{const on=!!AR,p=on&&AR.paused;$("arBtn").setAttribute("aria-pressed",String(on&&!p));$("arBtn").textContent=!on?"▶ 自動読み上げ":p?"▶ 読み上げを再開":"⏸ 読み上げを一時停止";
+  $("arBar").hidden=!on;if(on){$("arInfo").textContent=`${p?"一時停止中":"読み上げ中"} ${AR.i+1} / ${AR.ws.length}`;$("arPause").textContent=p?"▶ 再開":"⏸ 一時停止"}
+  document.querySelectorAll("[data-arslow]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.arslow===arSlow)));
+  $("arLockBtn").setAttribute("aria-pressed",String(arLock));$("arLockBtn").textContent=arLock?"🔒 ロック画面モード：オン":"🔒 ロック画面モード：オフ";
+  document.querySelectorAll("#book .it.reading").forEach(e=>e.classList.remove("reading"));
+  if(on&&AR.cur){const el=document.querySelector(`#book .it[data-item="${CSS.escape(AR.cur)}"]`);if(el)el.classList.add("reading")}};
+const arHush=()=>{try{syn&&syn.cancel()}catch(e){}laStop()};
+const arStop=()=>{if(!AR)return;AR=null;arHush();arShow()};
+const arPause=()=>{if(!AR||AR.paused)return;AR.paused=true;AR.run++;arHush();arShow()};
+const arResume=()=>{if(!AR)return;AR.paused=false;AR.run++;arErr=0;arHush();arRun(AR,AR.run)};
+// 从第 i 个词开始读（朗读中或暂停时点单词卡片，也会用到）
+const arFrom=w=>{if(!AR)return;const i=AR.ws.indexOf(w);if(i<0)return;AR.i=i;AR.step=0;AR.paused=false;AR.run++;arErr=0;arHush();arRun(AR,AR.run)};
+const arStart=()=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}
+  const its=[...document.querySelectorAll("#book .it[data-item]")];if(!its.length){toast("ここには単語がありません");return}
+  let i=its.findIndex(e=>e.getBoundingClientRect().bottom>90);if(i<0)i=0;
+  AR={ws:its.map(e=>e.dataset.item),i,step:0,paused:false,run:1,cur:null};arErr=0;closeSheet();arHush();arRun(AR,1)};
+/* ---- 锁屏模式：不用手机语音，改放网上的发音音频（像听音乐一样，锁屏后有可能继续放） ---- */
+let arLock=!!readLS(KEY+":arlock",false),LA=null,laEnd=null;
+// 音频放在一个不带来源信息(no-referrer)的小框架里，否则谷歌发音会拒绝
+const laEl=()=>{if(LA)return LA;const f=document.createElement("iframe");f.hidden=true;f.setAttribute("aria-hidden","true");
+  document.body.appendChild(f);const d=f.contentDocument;d.open();d.write('<!doctype html><meta name="referrer" content="no-referrer"><audio id="a" preload="auto" playsinline></audio>');d.close();
+  LA=d.getElementById("a");LA.preservesPitch=true;LA.webkitPreservesPitch=true;
+  const fin=()=>{const e=laEnd;laEnd=null;if(e)e()};LA.addEventListener("ended",fin);LA.addEventListener("error",()=>{arErr++;fin()});return LA};
+let arErr=0;const SIL={};
+// 做一段无声的声音，用来在两遍之间停顿（锁屏时计时器可能不准，所以用无声音频来停）
+const silence=ms=>{if(SIL[ms])return SIL[ms];const sr=8000,n=Math.round(sr*ms/1000),b=new ArrayBuffer(44+n),v=new DataView(b),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+  new Uint8Array(b,44).fill(128);return SIL[ms]=URL.createObjectURL(new Blob([b],{type:"audio/wav"}))};
+const ttsUrl=(t,lang,slow)=>`https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${lang==="en"?"en-US":lang==="ja"?"ja":"zh-CN"}${slow?"&ttsspeed=0.3":""}&q=${encodeURIComponent(String(t).slice(0,190))}`;
+const laPlay=(src,rate)=>new Promise(ok=>{const a=laEl();let t=0;laEnd=()=>{clearTimeout(t);ok()};a.src=src;a.playbackRate=rate||1;
+  t=setTimeout(()=>{const e=laEnd;laEnd=null;if(e)e()},30000);const p=a.play();if(p&&p.catch)p.catch(()=>{arErr++;const e=laEnd;laEnd=null;if(e)e()})});
+const laStop=()=>{if(LA){try{LA.pause()}catch(e){}}const e=laEnd;laEnd=null;if(e)e()};
+const arMedia=w=>{try{const ms=navigator.mediaSession;if(!ms)return;ms.metadata=new MediaMetadata({title:w,artist:"読んで覚える英単語 · 単語帳",album:"自動読み上げ"});
+  ms.setActionHandler("play",()=>arResume());ms.setActionHandler("pause",()=>arPause());
+  ms.setActionHandler("nexttrack",()=>{if(AR&&AR.i+1<AR.ws.length)arFrom(AR.ws[AR.i+1])});ms.setActionHandler("previoustrack",()=>{if(AR&&AR.i>0)arFrom(AR.ws[AR.i-1])})}catch(e){}};
+// 读一句：锁屏模式放网络音频，否则用手机语音
+const arSay=async(t,l,slowStep,R,slow)=>{t=String(t||"").trim();if(!t)return;
+  if(!arLock)return say1(t,l,slowStep?slow:R);
+  const k=slowStep?({0.6:1,0.45:.85,0.3:.7}[arSlow]||.85):R;return laPlay(ttsUrl(t,l,slowStep),k)};
+const arGap=ms=>arLock?laPlay(silence(ms),1):sleep(ms);
+arShow();
+
+/* ---- 不息屏：用浏览器的“屏幕常亮”功能（Wake Lock） ---- */
+let wakeOn=!!readLS(KEY+":wake",false),WK=null;
+const wakeShow=()=>{document.querySelectorAll("[data-wake]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.wake==="1")===wakeOn)));
+  $("wakeBtn").textContent=wakeOn?"☀ 画面をつけたまま：オン":"☀ 画面をつけたまま：オフ";$("wakeBtn").setAttribute("aria-pressed",String(wakeOn))};
+const wakeGet=async()=>{if(!wakeOn)return true;if(!("wakeLock" in navigator))return false;if(document.visibilityState!=="visible")return true;
+  try{if(!WK||WK.released)WK=await navigator.wakeLock.request("screen");return true}catch(e){return false}};
+const wakeSet=async on=>{wakeOn=on;try{localStorage.setItem(KEY+":wake",JSON.stringify(on))}catch(e){}wakeShow();
+  if(!on){try{if(WK)await WK.release()}catch(e){}WK=null;toast("オフにしました。画面はいつもどおり自動でロックされます");return}
+  if(await wakeGet())toast("オンにしました：このアプリを使っている間は画面がロックされません");
+  else{wakeOn=false;try{localStorage.setItem(KEY+":wake","false")}catch(e){}wakeShow();
+    toast("この端末ではウェブページから設定できません。iPhone の「設定 → 画面表示と明るさ → 自動ロック」を「なし」にしてください",6000)}};
+// 切回这个程序时，重新打开（系统会在离开时自动取消）
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wakeGet()});
+wakeShow();wakeGet();
+
+const arRun=async(me,run)=>{const live=()=>AR===me&&me.run===run&&!me.paused;
+  for(;me.i<me.ws.length;me.i++,me.step=0){if(!live())return;const w=me.ws[me.i],v=S.book[w];if(!v)continue;me.cur=w;arShow();
+    const el=document.querySelector(`#book .it[data-item="${CSS.escape(w)}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+    const R=S.rate||1,slow=Math.max(.2,R*arSlow);
+    const zh=mean(w).replace(/\\[rn]|[\r\n]+/g,"；").replace(/[a-z]+\.\s*|\//g,"");
+    // [文字, 语言, 是否慢速, 读完后停多久(毫秒)]
+    // 日语词条：单词正常→慢速→日语意思→单词再读一遍→例句正常→例句慢速→例句的日语翻译
+    const steps=[[w,"en",0,900],[w,"en",1,900],[w,"en",1,900],[jaSay(mean(w)),"ja",0,900],[v.sent,"en",0,1000],[v.sent,"en",1,v.sentJa?1200:2000],[v.sentJa,"ja",0,2000]];
+    if(arLock)arMedia(w);
+    for(;me.step<steps.length;me.step++){const[t,l,sl,gap]=steps[me.step];if(!live())return;await arSay(t,l,sl,R,slow);if(!live())return;
+      if(arLock&&arErr>=3){AR=null;arShow();toast("ネットの音声が再生できません。ネット接続を確認するか、「ロック画面モード」をオフにしてください");return}
+      await arGap(gap)}}
+  if(live()){AR=null;arShow();toast("読み上げが終わりました")}};
+
+/* ---------- 从单词本跳回原文 ---------- */
+let bookY=null,fromBook=false;
+const sentKey=s=>String(s||"").replace(/…$/,"").trim();
+const artOf=v=>{if(!v)return null;let a=v.srcId&&S.arts.find(a=>a.id===v.srcId);if(a)return a;
+  const k=sentKey(v.sent);if(k.length>=8&&(a=S.arts.find(a=>a.text.includes(k))))return a;
+  return v.src&&!v.list?S.arts.find(a=>a.title===v.src)||null:null};
+const goArt=w=>{const v=S.book[w],a=artOf(v);if(!a){toast("元の文章が見つかりません（削除されたかもしれません）");return}
+  bookY=scrollY;fromBook=true;arStop();
+  S.cur=a.id;save();$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text);TR.err="";closeSheet();refresh();showTab("read");autoTr();
+  const k=sentKey(v.sent),at=k?a.text.indexOf(k):-1;let pi=at<0?-1:A.paras.findIndex(([s,e])=>at>=s&&at<e);
+  const prs=document.querySelectorAll("#read .pr");let el=null;
+  if(pi>=0&&prs[pi])el=prs[pi].querySelector(`.t[data-w="${CSS.escape(w)}"]`)||prs[pi];
+  if(!el)el=document.querySelector(`#read .t[data-w="${CSS.escape(w)}"]`);
+  if(el)setTimeout(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),3400)},60)};
+
+/* ---------- 选词导出表格 ---------- */
+const PK=new Set();let showTbl=false;
+const loadPK=()=>{PK.clear();readLS(KEY+":pk",[]).forEach(w=>PK.add(w));showTbl=!!readLS(KEY+":pkv",false);$("pkView").setAttribute("aria-pressed",String(showTbl));if(!showTbl)$("tbl").hidden=true};
+const savePK=()=>{try{localStorage.setItem(KEY+":pk",JSON.stringify([...PK]));localStorage.setItem(KEY+":pkv",JSON.stringify(showTbl))}catch(e){}};
+loadPK();
+const pkCount=()=>{$("pkN").textContent=`${PK.size} 語を選択中`};
+const bookOrder=()=>Object.entries(S.book).sort((a,b)=>b[1].added-a[1].added).map(([w])=>w);
+const cleanMean=w=>String(mean(w)).replace(/\\[rn]|[\r\n]+/g,"；").replace(/；+/g,"；").replace(/^；|；$/g,"");
+const pronUrl=w=>`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(w)}&type=2`;
+const pkRows=()=>bookOrder().filter(w=>PK.has(w)).map(w=>{const r=DM.get(w)||[],b=S.book[w]||{};return{w,ipa:b.ipa||(r[1]?`/${r[1]}/`:""),mean:cleanMean(w),sent:(S.book[w]||{}).sent||""}});
+const renderTbl=()=>{const rs=pkRows();$("tbl").hidden=false;
+  $("tbl").innerHTML=rs.length?`<table><thead><tr><th>単語</th><th>発音</th><th>発音記号</th><th>意味</th><th>例文</th></tr></thead><tbody>${rs.map(x=>`<tr><td class="tw" lang="en">${esc(x.w)}</td><td>${sayBtn(x.w)}</td><td class="ipa">${esc(x.ipa)}</td><td>${esc(x.mean)}</td><td lang="en">${esc(x.sent)}</td></tr>`).join("")}</tbody></table>
+  <div class="tb"><button class="b1" id="xlsx2">Excel に書き出す</button><button class="b2" id="tsv">表をコピー</button></div>`
+  :`<div class="empty">まだ単語が選ばれていません。下の単語の前にチェックを入れてください。</div>`};
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const zipBlob=(files,type)=>{const en=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const[name,txt]of files){const nb=en.encode(name),db=en.encode(txt),crc=crc32(db);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,db);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+  const cl=cd.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type})};
+const xe=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const makeXlsx=rs=>{const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const tc=(r,s,v)=>`<c r="${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  const head=["単語","発音","発音記号","意味","例文"].map((h,i)=>tc("ABCDE"[i]+1,1,h)).join("");
+  const body=rs.map((x,i)=>{const n=i+2;return`<row r="${n}">${tc("A"+n,4,x.w)}<c r="B${n}" t="str" s="3"><f>${xe(`HYPERLINK("${pronUrl(x.w)}","▶ 発音を聞く")`)}</f><v>▶ 発音を聞く</v></c>${tc("C"+n,2,x.ipa)}${tc("D"+n,2,x.mean)}${tc("E"+n,2,x.sent)}</row>`}).join("");
+  const sheet=`${X}<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="11" customWidth="1"/><col min="3" max="3" width="18" customWidth="1"/><col min="4" max="4" width="42" customWidth="1"/><col min="5" max="5" width="64" customWidth="1"/></cols><sheetData><row r="1" ht="24" customHeight="1">${head}</row>${body}</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>`;
+  const bd='<left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/>';
+  const styles=`${X}<styleSheet ${NS}><fonts count="4"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF333333"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${bd}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  return zipBlob([
+    ["[Content_Types].xml",`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ["_rels/.rels",`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`${X}<workbook ${NS} xmlns:r="${R}"><sheets><sheet name="単語帳" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/worksheets/sheet1.xml",sheet],["xl/styles.xml",styles]
+  ],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")};
+const exportXlsx=()=>{const rs=pkRows();if(!rs.length){toast("先に単語の前にチェックを入れてください");return}
+  const d=new Date(),name=`単語帳_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.xlsx`;
+  const blob=makeXlsx(rs);let f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}
+  if(f&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast(`${rs.length} 語を書き出しました`)};
+const copyTsv=()=>{const rs=pkRows();if(!rs.length){toast("先に単語の前にチェックを入れてください");return}
+  const c=v=>String(v).replace(/[\t\r\n]+/g," ");
+  const t=["単語\t発音\t発音記号\t意味\t例文",...rs.map(x=>[x.w,pronUrl(x.w),x.ipa,x.mean,x.sent].map(c).join("\t"))].join("\n");
+  navigator.clipboard.writeText(t).then(()=>toast("コピーしました。Excel や Word に貼り付けられます")).catch(()=>toast("コピーできませんでした。「Excel に書き出す」を使ってください"))};
+const renderSet=()=>{
+  $("levels").innerHTML=LEVELS.map(([n,t,d])=>`<label><input type="radio" name="lv" value="${n}" ${S.level===n?"checked":""}><span>${t}<small>${d}</small></span></label>`).join("");
+  document.querySelectorAll("[data-auto]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.auto==="1")===(S.auto!==false))));
+  document.querySelectorAll("[data-rate]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.rate===(S.rate||1))));
+  const ks=Object.keys(S.known).sort();$("nKnown").textContent=`（${ks.length} 語）`;
+  $("knownList").innerHTML=ks.length?`<div class="acts">${ks.map(w=>`<button class="pill" data-unknown="${esc(w)}" title="押すと取り消します">${esc(w)} ×</button>`).join("")}</div>`:`<div class="st">まだありません。</div>`;
+};
+const renderHist=()=>{$("hist").innerHTML=S.arts.length?S.arts.map(a=>`<div><span class="ti" data-open="${a.id}">${esc(a.title)}</span><small>${new Date(a.at).toLocaleDateString()}</small><button class="pill" data-delart="${a.id}" aria-label="この文章を削除">削除</button></div>`).join(""):`<div class="st" style="border:0">まだ文章がありません。</div>`};
+const refresh=()=>{
+  $("lvbtn").textContent="レベル："+((LEVELS.find(l=>l[0]===S.level)||[,"未選択"])[1]);
+  renderRead();renderList();renderBook();renderSet();renderHist();if(selW)openSheet(selW,true);
+};
+
+/* ---------- 单词卡 ---------- */
+const openSheet=(w,keep,quiet,ph)=>{
+  if(!keep)selPh=ph||null;ph=selPh;
+  selW=w;const r=DM.get(w);if(!r)return;const inb=S.book[w];const nw=isNew(w);const pb=ph&&S.book[ph];
+  $("sheetIn").innerHTML=`<div class="hd">${sayBtn(w)}<div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}</div><button class="x" id="shx" aria-label="閉じる">×</button></div>
+  <div class="mean" style="margin:10px 0;font-size:17px">${esc(mean(w)||(navigator.onLine===false?"（ネットにつながると意味を表示します）":"（意味を調べています…）"))}</div>
+  <div class="shTr" id="shTr" hidden></div>
+  ${ph?`<div class="phbox"><div class="hd2">${sayBtn(ph)}<span class="st" style="margin:0">ここは熟語</span><b lang="en" style="font-size:18px">${esc(ph)}</b></div>
+   <div class="mean" style="margin:6px 0;font-size:17px">${esc(mean(ph))}</div>
+   <div class="acts"><button class="pill" data-add2="${esc(ph)}" aria-pressed="${!!pb}">${pb?"✓ 熟語は単語帳にあります（押すと外す）":"＋ 熟語を単語帳に入れる"}</button></div></div>`:""}
+  <div class="acts">
+   <button class="pill" data-add2="${esc(w)}" aria-pressed="${!!inb}">${inb?"✓ 単語帳にあります（押すと外す）":"＋ 単語帳に入れる"}</button>
+   ${inb?`<button class="pill" data-ms="${esc(w)}" aria-pressed="${!!inb.ms}">${inb.ms?"✓ 覚えた":"覚えたにする"}</button>`:""}
+   ${nw?`<button class="pill" data-known="${esc(w)}">知ってる（もう印を付けない）</button>`:`<button class="pill" data-forced="${esc(w)}">よく知らないので印を付ける</button>`}
+  </div>`;
+  $("sheet").classList.add("open");hlShowTr();
+  if(!keep)document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel")),document.querySelectorAll(`.t[data-w="${CSS.escape(w)}"]`).forEach(e=>e.classList.add("sel"));
+};
+const closeSheet=()=>{selW=null;selPh=null;HL=null;hlClear();$("sheet").classList.remove("open");document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel"))};
+
+/* ---------- 点单词时，把翻译里对应的意思也高亮 ---------- */
+// 从词典释义里取出中文词：去掉 n. vt. 和 [计] 这类标记，按标点切开
+const zhTerms=s=>String(s||"").replace(/\[[^\]]*\]/g," ").replace(/\\[rn]/g," ").replace(/\b[a-z]+\.\s*/gi," ")
+  .split(/[，,；;、\/\s（）()…。：:“”"'「」《》！？!?〔〕]+/).flatMap(x=>{const s=x.replace(/^[ぁ-ゖ]+|[ぁ-ゖ]+$/g,"");return s&&s!==x&&/[一-鿿ァ-ヿ]/.test(s)?[x,s]:[x]}).filter(x=>/[぀-ヿ一-鿿]/.test(x));
+const TRC=new Map(); // 谷歌查到的译法（存在内存里，不重复查）
+const gTerms=async(w,tl)=>{const k=tl+"|"+w;if(TRC.has(k))return TRC.get(k);const out=[];
+  try{const j=await getJSON("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl="+tl+"&dt=t&dt=bd&q="+encodeURIComponent(w),6000);
+    if(j&&j[0])out.push(j[0].map(x=>x&&x[0]||"").join("").replace(/[。．.]$/,""));
+    (j&&j[1]||[]).forEach(d=>(d[1]||[]).forEach(z=>out.push(z)))}catch(e){}
+  TRC.set(k,out);return out};
+const STOPC=new Set([..."のはがをにでとへもやかなたしてるれ一人中大小上下日本時事物者方年何私彼見言行来思"]);
+let HLtxt=""; // 单词卡里显示的「译文里：……」
+const hlClear=()=>{document.querySelectorAll("[data-o]").forEach(el=>{el.textContent=el.dataset.o;delete el.dataset.o});HLtxt="";hlShowTr()};
+const hlShowTr=()=>{const b=$("shTr");if(!b)return;b.hidden=!HLtxt;b.innerHTML=HLtxt};
+// 在一段翻译里找这些词；完整的词找不到时，再用两个字的片段找。返回找到的位置
+const VAR={"帐":"账","着":"著","唯":"惟","于":"於","里":"裡"};const fold=s=>String(s).replace(/[帐着唯于里]/g,c=>VAR[c]); // 异体字当成一样
+const hlFind=(o0,terms)=>{const o=fold(o0);
+  const T=[...new Set(terms.map(t=>fold(String(t||"").trim())))].filter(t=>t&&(t.length>=2||!STOPC.has(t))).sort((a,b)=>b.length-a.length);
+  const find=L=>{const R=[];for(const t of L){let i=o.indexOf(t);while(i>=0){const e=i+t.length;if(!R.some(r=>i<r[1]&&e>r[0]))R.push([i,e]);i=o.indexOf(t,e)}}return R};
+  let R=find(T);
+  if(!R.length){const sub=new Set();T.forEach(t=>{if(t.length>=3)for(let i=0;i+2<=t.length;i++){const s=t.slice(i,i+2);if(![...s].some(c=>STOPC.has(c)))sub.add(s)}});R=find([...sub])}
+  return R.sort((a,b)=>a[0]-b[0])};
+const hlPaint=(el,o0,R)=>{let h="",p=0;R.forEach(([s,e])=>{h+=esc(o0.slice(p,s))+`<mark class="zhl">${esc(o0.slice(s,e))}</mark>`;p=e});el.innerHTML=h+esc(o0.slice(p))};
+// 标出来的地方如果被下面的单词卡挡住了，就把页面往上移一点
+const hlScroll=el=>setTimeout(()=>{const m=el.querySelector("mark.zhl");const sh=$("sheet");if(!m||!sh.classList.contains("open"))return; // 等单词卡升上来以后再量
+  const r=m.getBoundingClientRect(),top=sh.getBoundingClientRect().top;
+  if(r.bottom>top-12)window.scrollBy({top:r.bottom-(top-24),behavior:"smooth"}); // 只移动需要的距离
+  else if(r.top<70)window.scrollBy({top:r.top-90,behavior:"smooth"})},260);
+const hlApply=async()=>{const H=HL;if(!H)return;
+  let zh=H.el;if(zh&&!zh.isConnected)zh=null;
+  if(!zh&&H.pi!=null){const el=document.querySelectorAll("#read .pr")[H.pi];zh=el&&el.querySelector(".zh:not(.wait)")}
+  hlClear();if(!zh)return;const o0=zh.textContent;
+  const tl="ja";
+  // 顺序：词组（词典）→ 词组（联网查）→ 单词（词典）→ 单词（联网查）。找到两个字以上的词就停；只找到一个字时，继续找更好的
+  const tries=[];if(H.ph)tries.push(async()=>zhTerms(mean(H.ph)),()=>gTerms(H.ph,tl));
+  tries.push(async()=>zhTerms(mean(H.w)),()=>gTerms(H.w,tl));
+  let best=[],bs=0;
+  for(const f of tries){const t=await f();if(HL!==H)return;const R=hlFind(o0,t);const sc=R.reduce((n,[s,e])=>Math.max(n,e-s),0);
+    if(sc>bs){best=R;bs=sc}if(bs>=2)break}
+  if(HL!==H)return;
+  if(best.length){zh.dataset.o=o0;hlPaint(zh,o0,best);hlScroll(zh);
+    HLtxt=`訳文では：${[...new Set(best.map(([s,e])=>o0.slice(s,e)))].map(t=>`<mark class="zhl">${esc(t)}</mark>`).join("　")}`}
+  else HLtxt=`<span class="st" style="margin:0">訳文の中に対応する言葉が見つかりませんでした</span>`;
+  hlShowTr()};
+// 点的是文章里的词，还是单词本／单词榜例句里的词
+const hlFrom=x=>{const pr=x.closest("#read .pr"),it=x.closest(".it"),zs=it&&it.querySelector(".sent.zhs:not(.hide)");
+  if(pr)HL={pi:[...document.querySelectorAll("#read .pr")].indexOf(pr),w:x.dataset.w,ph:x.dataset.ph||null};
+  else if(zs)HL={el:zs,w:x.dataset.w,ph:null};
+  else{HL=null;hlClear();return}
+  hlApply()};
+
+/* ---------- 复习 ---------- */
+let RQ=null;
+const startReview=()=>{arStop();
+  const pool=Object.entries(S.book).filter(([,v])=>inSrc(v)); // 只复习当前来源的词
+  let ws=pool.filter(([,v])=>!v.ms).map(([w])=>w);
+  if(!ws.length)ws=pool.map(([w])=>w);
+  if(!ws.length){toast("単語帳は空です");return}
+  for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}
+  RQ={ws:ws.slice(0,10),i:0,ok:0,show:false};$("book").hidden=true;$("rev").hidden=false;drawRev();
+};
+const drawRev=()=>{
+  const el=$("rev");
+  if(RQ.i>=RQ.ws.length){el.innerHTML=`<div class="cardq"><div class="w">復習が終わりました</div><p class="mean">${RQ.ws.length} 語のうち ${RQ.ok} 語を「覚えた」にしました。</p><div class="btns"><button class="b1" id="again">もう1回</button><button class="b2" id="endRev">単語帳に戻る</button></div></div>`;return}
+  const w=RQ.ws[RQ.i],v=S.book[w]||{};
+  el.innerHTML=`<p class="st" style="text-align:center">${RQ.i+1} / ${RQ.ws.length} 語目 · 意味を考えてから「答えを見る」を押してください</p>
+  <div class="cardq"><div class="w" lang="en">${esc(w)}</div><div>${ipa(w)}</div><div style="display:flex;justify-content:center;margin:10px 0">${sayBtn(w)}</div>
+  ${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}
+  <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
+  <div class="btns">${RQ.show?`<button class="b1" id="rOk">覚えた</button><button class="b2" id="rNo">まだ覚えていない</button>`:`<button class="b1" id="rShow">答えを見る</button>`}<button class="b2" id="endRev">終わる</button></div></div>`;
+  if(!RQ.show)speak(w,"en");
+};
+
+/* ---------- 事件 ---------- */
+const go=()=>{const text=$("txt").value.trim();if(!text){toast("先に英語の文章を貼り付けてください");return}
+  if(!S.level){showTab("set");toast("先に英語のレベルを選んでください");pendingGo=true;return}
+  const title=(text.match(/[A-Za-z][^\n]{0,60}/)||[text.slice(0,40)])[0].split(/\s+/).slice(0,8).join(" ");
+  const id=Date.now().toString(36);const old=S.arts.find(a=>a.text===text);const zm=$("zhTxt").value.trim();
+  S.arts=S.arts.filter(a=>a.text!==text);const art={id,title,text,at:Date.now()};
+  if(old)for(const kk of["zh","ja"])if(old[kk]){art[kk]=old[kk];art[kk+"Src"]=old[kk+"Src"]}
+  if(zm){const k=tk();art[k]=zm.split(/\n+/).map(x=>x.trim()).filter(Boolean);art[k+"Src"]="manual"}
+  S.arts.unshift(art);S.arts=S.arts.slice(0,30);S.cur=id;save();
+  A=analyze(text);TR.err="";closeSheet();refresh();window.scrollTo(0,0);if(!zm)autoTr()};
+let pendingGo=false;
+const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arStop()}
+  tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
+  ["read","list","book","set"].forEach(n=>$("tab-"+n).hidden=n!==t);if(t!=="book"&&RQ){RQ=null;$("rev").hidden=true;$("book").hidden=false}
+  if(t!=="read")fromBook=false;$("backBar").hidden=!(t==="read"&&fromBook);
+  // 回到单词本时，停在离开前的位置
+  window.scrollTo(0,t==="book"&&bookY!=null?bookY:0)};
+document.addEventListener("click",e=>{
+  const g=s=>e.target.closest(s);let x;
+  if((x=g("[data-wake]")))return wakeSet(x.dataset.wake==="1");
+  if(g("#wakeBtn"))return wakeSet(!wakeOn);
+  if(wakeOn&&(!WK||WK.released))wakeGet(); // 有的手机要点一下才能重新打开
+  if((x=g("[data-tab]")))return showTab(x.dataset.tab);
+  if((x=g(".say")))return speak(x.dataset.say,x.dataset.l,x);
+  if((x=g(".t[data-w]"))){speak(x.dataset.raw||x.dataset.w,"en");openSheet(x.dataset.w,false,true,x.dataset.ph);hlFrom(x);return}
+  if((x=g(".t[data-sayraw]")))return speak(x.dataset.sayraw,"en");
+  if((x=g("[data-lay]"))){S.lay=x.dataset.lay;save();renderRead();return}
+  if((x=g("[data-auto]"))){S.auto=x.dataset.auto==="1";save();renderSet();if(S.auto)autoTr();return}
+  if((x=g("[data-tl]"))){if(S.tl!==x.dataset.tl){S.tl=x.dataset.tl;TR.err="";save();$("zhTxt").value=manualTr(curArt());renderRead();autoTr()}return}
+  if(g("#trRetry")){const a=curArt(),k=tk();if(a&&!TR.err){a[k]=null;a[k+"Src"]=""}TR.err="";translate();return}
+  if(g("#trManual")){const a=curArt(),k=tk();$("zhTxt").value=a&&a[k]?a[k].join("\n"):"";$("zhBox").open=true;$("editor").hidden=false;$("reader").hidden=true;closeSheet();$("zhTxt").focus();return}
+  if((x=g("#shx")))return closeSheet();
+  if((x=g("[data-add2]")))return addBook(x.dataset.add2,!S.book[x.dataset.add2]);
+  if((x=g("[data-known]")))return setKnown(x.dataset.known);
+  if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=1;delete S.known[x.dataset.forced];save();refresh();return}
+  if((x=g("[data-unknown]"))){delete S.known[x.dataset.unknown];save();refresh();return}
+  if((x=g("[data-ms]")))return setMs(x.dataset.ms,!S.book[x.dataset.ms].ms);
+  if((x=g("[data-del]")))return addBook(x.dataset.del,false);
+  if((x=g("[data-goart]")))return goArt(x.dataset.goart);
+  if(g("#arBtn")||g("#arPause"))return !AR?arStart():AR.paused?arResume():arPause();
+  if(g("#arStop"))return arStop();
+  if(g("#arLockBtn")){arLock=!arLock;try{localStorage.setItem(KEY+":arlock",JSON.stringify(arLock))}catch(e){}arShow();
+    toast(arLock?"ロック画面モード：ネットの音声で読み上げます（ネット接続が必要）。ロックしても続けて読める場合があります。":"ロック画面モードをオフにしました。端末の音声で読み上げます");
+    if(AR&&!AR.paused){AR.run++;arHush();arRun(AR,AR.run)}return}
+  if((x=g("[data-arslow]"))){arSlow=+x.dataset.arslow;try{localStorage.setItem(KEY+":arslow",JSON.stringify(arSlow))}catch(e){}arShow();return}
+  // 朗读中（或暂停时）点单词卡片的空白处：从这个词开始读
+  if(AR&&(x=g("#book .it[data-item]"))&&!g("button,input,label,.t,[data-reveal].hide"))return arFrom(x.dataset.item);
+  if(g("#backBook"))return showTab("book");
+  if((x=g("[data-bs]"))){bSort=x.dataset.bs;try{localStorage.setItem(KEY+":bs",JSON.stringify(bSort))}catch(e){}renderBook();return}
+  if((x=g("[data-reveal].hide")))return x.classList.remove("hide");
+  if((x=g("[data-f]"))){filt=x.dataset.f;renderBook();return}
+  if((x=g("[data-rate]"))){S.rate=+x.dataset.rate;save();renderSet();return}
+  if((x=g("[data-open]"))){const a=S.arts.find(a=>a.id===x.dataset.open);if(a){S.cur=a.id;save();$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text);TR.err="";closeSheet();refresh();showTab("read");autoTr()}return}
+  if((x=g("[data-delart]"))){S.arts=S.arts.filter(a=>a.id!==x.dataset.delart);if(S.cur===x.dataset.delart){S.cur=null;A=null}save();refresh();return}
+  if(g("#rShow")){RQ.show=true;drawRev();return}
+  if(g("#rOk")){setMs(RQ.ws[RQ.i],true);RQ.ok++;RQ.i++;RQ.show=false;drawRev();return}
+  if(g("#rNo")){RQ.i++;RQ.show=false;drawRev();return}
+  if(g("#again"))return startReview();
+  if(g("#endRev")){RQ=null;$("rev").hidden=true;$("book").hidden=false;renderBook();return}
+  if($("sheet").classList.contains("open")&&!g("#sheet"))closeSheet();
+});
+document.addEventListener("change",e=>{const c=e.target;
+  if(c.dataset&&c.dataset.add)return addBook(c.dataset.add,c.checked);
+  if(c.dataset&&c.dataset.pk){c.checked?PK.add(c.dataset.pk):PK.delete(c.dataset.pk);c.closest(".it").classList.toggle("in",c.checked);savePK();pkCount();if(showTbl)renderTbl();return}
+  if(c.name==="lv"){S.level=+c.value;save();if(A)A=analyze(A.text);refresh();toast("レベルを設定しました");if(pendingGo){pendingGo=false;showTab("read");go()}}
+  if(c.id==="impFile"&&c.files[0]){c.files[0].text().then(importData).catch(()=>toast("ファイルを読み込めませんでした"));c.value=""}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".t[data-w]")){e.preventDefault();speak(e.target.dataset.raw,"en");openSheet(e.target.dataset.w)}});
+$("pkAll").onclick=()=>{document.querySelectorAll("#book [data-pk]").forEach(c=>PK.add(c.dataset.pk));savePK();renderBook()};
+$("pkNone").onclick=()=>{PK.clear();savePK();renderBook()};
+$("pkView").onclick=()=>{showTbl=!showTbl;savePK();$("pkView").setAttribute("aria-pressed",String(showTbl));if(showTbl)renderTbl();else $("tbl").hidden=true};
+$("xlsx").onclick=exportXlsx;
+$("tbl").addEventListener("click",e=>{if(e.target.closest("#xlsx2"))exportXlsx();if(e.target.closest("#tsv"))copyTsv()});
+/* ---------- 照片识别英文（OCR：在本机识别，照片不上传） ---------- */
+let ocrW=null,ocrBusy=false;
+const ocrMsg=m=>{$("ocrSt").hidden=!m;$("ocrSt").textContent=m||""};
+let ocrP=null;
+const ocrLoad=()=>ocrP||(ocrP=(async()=>{
+  if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  ocrW=await Tesseract.createWorker("eng",1,{logger:m=>{if(!ocrBusy)return;if(m.status==="recognizing text")ocrMsg(`英文を読み取り中… ${Math.round((m.progress||0)*100)}%`);else ocrMsg("読み取りの準備中…（初回は約 5MB をダウンロードします。少しお待ちください）")}});return ocrW})().catch(e=>{ocrP=null;throw e}));
+const ocrImg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u});
+// 把选中的范围切出来：小范围放大；变成灰度时取最暗的颜色通道，红字、蓝字也会变成黑字
+const ocrCut=(im,r)=>{const sw=r.w,sh=r.h,big=Math.max(sw,sh);let k=Math.min(3,Math.max(1,2000/sw));k=Math.min(k,2400/big);
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,r.x,r.y,sw,sh,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const v=Math.min(p[i],p[i+1],p[i+2]);p[i]=p[i+1]=p[i+2]=v}
+  g.putImageData(d,0,0);return c};
+// 只留下像英文单词的部分（去掉日文、页码、图画被认错的乱码）
+const ocrWord=s=>{const m=String(s).replace(/^[\[\]|»~•·®©]+/,"").match(/^[("“'\[]*([A-Za-z][A-Za-z'’]*(?:-[A-Za-z]+)*)[.,!?;:"”')\]]*$/);return m?m[1]:null};
+const ocrKnown=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/'s$|n't$|'re$|'ll$|'ve$|'d$|'m$/,"");
+  return DM.has(w)||!!lemma(w)||w.split("-").every(x=>DM.has(x))};
+const ocrGood=x=>{const b=ocrWord(x.text);return!!b&&x.confidence>=55&&(b.length>1||/^[aAI]$/.test(b))&&ocrKnown(b)&&!(b.length<=3&&b===b.toUpperCase()&&b!=="I")};
+const ocrPick=data=>{const paras=[];
+  for(const pa of data.paragraphs||[]){const ls=[];
+    const L=(pa.lines||[]).map(l=>({c:l.confidence,ws:(l.words||[]).map(x=>({text:x.text,confidence:x.confidence}))})).filter(l=>l.ws.length);
+    for(let i=0;i+1<L.length;i++){const a=L[i].ws[L[i].ws.length-1],b=L[i+1].ws[0],m=a.text.match(/^(.*?)([A-Za-z]+)-$/),n=b.text.match(/^[a-z]/);
+      if(m&&n){const tail=(b.text.match(/^[a-z]+/)||[""])[0],j=DM.has((m[2]+tail).toLowerCase())&&!DM.has(m[2].toLowerCase());
+        L[i+1].ws[0]={text:m[1]+m[2]+(j?"":"-")+b.text,confidence:Math.min(a.confidence,b.confidence)};L[i].ws.pop()}}
+    for(const l of L){const ws=l.ws;if(!ws.length)continue;const good=ws.filter(ocrGood);
+      const kc=good.reduce((s,x)=>s+x.text.length,0),lc=ws.reduce((s,x)=>s+x.text.length,0)||1;
+      if(l.c>=80&&kc/lc>=0.6){const t=ws.filter(x=>ocrGood(x)||/^\(?\d+([.,:]\d+)*[.,)]?$/.test(x.text)||(ocrWord(x.text)&&x.confidence>=85)).map(x=>x.text.replace(/^[\[\]|»~•·®©]+/,"")).join(" ");if(t)ls.push(t)}
+      else if(good.length&&kc/lc>=0.3&&(good.length>=2||(kc>=4&&good[0].confidence>=80)))ls.push(good.map(x=>x.text.replace(/^[\[\]|»~•·®©]+/,"")).join(" "))}
+    if(ls.length)paras.push(ls.join("\n"))}
+  return paras.length?paras.join("\n\n"):String(data.text||"")};
+let CI=null,CR=null;
+const cropOpen=im=>{CI=im;CR=null;const cv=$("cropCv"),s=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight));
+  cv.width=Math.round(im.naturalWidth*s);cv.height=Math.round(im.naturalHeight*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+  $("cropBox").style.display="none";$("crop").hidden=false;ocrMsg("");if(navigator.onLine!==false)ocrLoad().catch(()=>{})};
+const cropClose=()=>{$("crop").hidden=true;if(CI){URL.revokeObjectURL(CI.src);CI=null}};
+(()=>{const cv=$("cropCv");let st=null;
+  const pt=e=>{const b=cv.getBoundingClientRect();return{x:Math.min(Math.max(e.clientX-b.left,0),b.width),y:Math.min(Math.max(e.clientY-b.top,0),b.height),W:b.width,H:b.height}};
+  const draw=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y),bx=$("cropBox");
+    Object.assign(bx.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",display:"block"});CR={x:x/a.W,y:y/a.H,w:w/a.W,h:h/a.H}};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();st=pt(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(st)draw(st,pt(e))});
+  cv.addEventListener("pointerup",e=>{if(st)draw(st,pt(e));st=null});
+  cv.addEventListener("pointercancel",()=>{st=null})})();
+// 行末连字符：拼起来是词典里的词（enor-mous）就去掉连字符，否则保留（floor-to-ceiling）；句子没结束的段落和下一段合并
+const ocrClean=t=>{const ps=String(t).replace(/\r/g,"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
+  .replace(/([A-Za-z]+)-[ \t]*\n\s*([a-z]+)/g,(m,a,b)=>DM.has((a+b).toLowerCase())&&!DM.has(a.toLowerCase())?a+b:a+"-"+b)
+  .split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g," ").replace(/[ \t]+/g," ").trim()).filter(p=>/[A-Za-z]{2}/.test(p));
+  const out=[];for(const p of ps){if(out.length&&!/[.!?:"')\]]$/.test(out[out.length-1])&&/^[a-z]/.test(p))out[out.length-1]+=" "+p;else out.push(p)}return out.join("\n\n")};
+const runOcr=async whole=>{if(ocrBusy||!CI)return;
+  const im=CI,N={w:im.naturalWidth,h:im.naturalHeight};let r={x:0,y:0,w:N.w,h:N.h};
+  if(!whole){if(!CR||CR.w<0.02||CR.h<0.01){toast("先に写真の上をなぞって枠を作ってください");return}
+    // 框的四周多留一点空白，手指框得稍微偏一点也不会切掉字
+    const px=CR.w*N.w*0.03+N.w*0.01,py=CR.h*N.h*0.25+N.h*0.005,x0=Math.max(0,CR.x*N.w-px),y0=Math.max(0,CR.y*N.h-py),
+      x1=Math.min(N.w,(CR.x+CR.w)*N.w+px),y1=Math.min(N.h,(CR.y+CR.h)*N.h+py);
+    r={x:Math.round(x0),y:Math.round(y0),w:Math.max(1,Math.round(x1-x0)),h:Math.max(1,Math.round(y1-y0))}}
+  $("crop").hidden=true;ocrBusy=true;$("ocrBtn").disabled=true;
+  try{if(navigator.onLine===false&&!ocrW)throw new Error("offline");
+    ocrMsg("写真を処理中…");const cv=ocrCut(im,r);cropClose();const w=await ocrLoad();ocrMsg("英文を読み取り中… 0%");
+    // 框选时用两种排版方式各认一次，留下认出英文单词更多的那次
+    const score=d=>(d.words||[]).filter(ocrGood).reduce((s,x)=>s+x.text.length*x.confidence,0);
+    await w.setParameters({tessedit_pageseg_mode:"3"});let {data}=await w.recognize(cv);
+    if(!whole){await w.setParameters({tessedit_pageseg_mode:"11"});const d2=(await w.recognize(cv)).data;if(score(d2)>score(data)*1.1)data=d2;await w.setParameters({tessedit_pageseg_mode:"3"})}
+    const t=ocrClean(ocrPick(data));
+    if(!t){ocrMsg("写真から英文が見つかりませんでした。もう少し近づけて、はっきり撮ってもう一度試してください。");return}
+    const box=$("txt");box.value=box.value.trim()?box.value.trim()+"\n\n"+t:t;
+    ocrMsg((data.confidence<60?"読み取りました。ただ写真が少し不鮮明なので、間違いがあるかもしれません。":"読み取りました。")+"文字に間違いがないか確認してから「知らない単語を探す」を押してください。");box.focus();box.scrollTop=box.scrollHeight}
+  catch(e){ocrMsg(e.message==="offline"?"写真の読み取りにはネット接続が必要です（初回は読み取りプログラムをダウンロードします）。":e.message==="img"?"この画像は開けません。別の画像にしてください。":"読み取りに失敗しました。少し時間をおいてもう一度試してください。");if(e.message!=="img"&&e.message!=="offline"){try{ocrW&&ocrW.terminate()}catch(x){}ocrW=null;ocrP=null}}
+  finally{ocrBusy=false;$("ocrBtn").disabled=false;cropClose()}};
+$("ocrBtn").onclick=()=>$("ocrFile").click();
+$("ocrFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{cropOpen(await ocrImg(f))}catch(x){ocrMsg("この画像は開けません。別の画像にしてください。")}};
+$("cropGo").onclick=()=>runOcr(false);
+$("cropAll").onclick=()=>runOcr(true);
+$("cropX").onclick=cropClose;
+$("go").onclick=go;
+$("clear").onclick=()=>{$("txt").value="";$("txt").focus()};
+$("paste").onclick=async()=>{try{$("txt").value=await navigator.clipboard.readText();toast("貼り付けました")}catch(e){toast("入力欄を長押しして「ペースト」を選んでください");$("txt").focus()}};
+$("demo").onclick=()=>{$("txt").value="Before you install the app, the website will ask you to authorize access to your account. You can choose to grant permission to all repositories, or only select the ones you want. Remember that you can cancel at any time, and the page will redirect you back to the settings.\n\nOur new apartment has a spacious balcony and floor-to-ceiling windows. The furniture is simple, but the wardrobe in the bedroom is enormous. We assumed the ceiling would be low, but it turned out to be surprisingly high."};
+$("edit").onclick=()=>{$("editor").hidden=false;$("reader").hidden=true;closeSheet();$("txt").focus()};
+$("toList").onclick=()=>showTab("list");
+$("lvbtn").onclick=()=>showTab("set");
+$("sortOrd").onclick=()=>{sortHard=false;$("sortOrd").setAttribute("aria-pressed","true");$("sortHard").setAttribute("aria-pressed","false");renderList()};
+$("sortHard").onclick=()=>{sortHard=true;$("sortHard").setAttribute("aria-pressed","true");$("sortOrd").setAttribute("aria-pressed","false");renderList()};
+$("addAll").onclick=()=>{const ws=newWords();ws.forEach(x=>{if(!S.book[x.w]){const st=sentOf(x.si,x.raw);S.book[x.w]={added:Date.now(),ms:false,sent:st.t,raw:st.raw,src:"",srcId:S.cur||""}}});save();refresh();toast(`${ws.length} 語を追加しました`)};
+$("quiz").onclick=()=>{quiz=!quiz;$("quiz").setAttribute("aria-pressed",String(quiz));renderBook()};
+$("review").onclick=startReview;
+$("wlBtn").onclick=()=>{const b=$("wlBox"),on=b.hidden;b.hidden=!on;$("wlBtn").setAttribute("aria-pressed",String(on));if(on)renderWL()};
+$("srcBar").addEventListener("click",e=>{const b=e.target.closest("[data-src]"),d=e.target.closest("[data-impdel]");
+  if(b){setSrc(b.dataset.src);arStop();renderBook();return}
+  if(d&&confirm("このインポート分の単語と「覚えた」の記録が単語帳から削除されます（文章から追加した単語は残ります）。よろしいですか？"))delImp(d.dataset.impdel)});
+$("wlBox").addEventListener("click",e=>{const a=e.target.closest("[data-wladd]"),d=e.target.closest("[data-wldel]");
+  if(a){addList(a.dataset.wladd);setSrc("wl");$("wlBox").hidden=true;$("wlBtn").setAttribute("aria-pressed","false");renderBook();window.scrollTo(0,0)}
+  if(d&&confirm("外すと、この単語リストの単語と「覚えた」の記録が単語帳から削除されます。よろしいですか？"))delList(d.dataset.wldel)});
+
+/* ---------- 备份 ---------- */
+const dump=()=>JSON.stringify({app:"読んで覚える英単語",v:1,at:new Date().toISOString(),data:S});
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));a.download=`読んで覚える英単語_バックアップ-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("バックアップファイルを書き出しました")};
+$("expCopy").onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast("バックアップをコピーしました。別の端末に送って使えます")}catch(e){$("impTxt").value=dump();$("impTxt").select();toast("下の枠の文字を手動でコピーしてください")}};
+const mergeData=d=>{
+  S.level=S.level||d.level||0;Object.assign(S.known,d.known||{});Object.assign(S.forced,d.forced||{});
+  // 已经有、而且比较新的词不覆盖，但也算进这批导入里
+  for(const[w,v]of Object.entries(d.book||{})){const L=S.book[w];if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list]}
+  for(const[w,v]of Object.entries(d.book||{}))if((DM.has(w)||(v&&(v.zh||v.ja)))&&(!S.book[w]||(v.added||0)>(S.book[w].added||0)||v.ms)){const L=S.book[w];S.book[w]=Object.assign({},L,v,{ms:!!((L&&L.ms)||v.ms),added:Math.min((L&&L.added)||v.added||Date.now(),v.added||Date.now())});
+    // 原来已经属于别的词表的词，导入后两边都算（不会从原来的词表里消失）
+    const al=[...new Set([...((L&&L.also)||[]),...(v.also||[]),...(L&&L.list&&L.list!==v.list?[L.list]:[])])].filter(l=>l&&l!==S.book[w].list);if(al.length)S.book[w].also=al}
+  (d.arts||[]).forEach(a=>{if(!a||!a.text)return;const m=S.arts.find(x=>x.text===a.text);if(!m)S.arts.push(a);else for(const kk of["zh","ja"])if(!(m[kk]&&m[kk].some(Boolean))&&a[kk]){m[kk]=a[kk];m[kk+"Src"]=a[kk+"Src"]}});S.arts.sort((a,b)=>b.at-a.at);S.arts=S.arts.slice(0,30);
+  save();refresh()};
+const importData=txt=>{try{const o=JSON.parse(txt);const d=o.data||o;if(!d||typeof d!=="object"||!d.book)throw 0;mergeData(d);toast("読み込みました。今のデータと合わせました")}catch(e){toast("読み込めませんでした：正しいバックアップではありません")}};
+$("impBtn").onclick=()=>{const t=$("impTxt").value.trim();if(t)importData(t);else toast("先にバックアップのテキストを貼り付けてください")};
+
+/* ---------- 账号和同步（Firebase） ---------- */
+let fb=null,auth=null,fdb=null,unsubs=[],syncSt="";
+const FBV="10.14.1";
+const loadScript=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)});
+const COLS=["settings","book","known","forced","arts"];
+const localMap=col=>col==="book"?S.book:col==="known"?S.known:col==="forced"?S.forced:col==="arts"?Object.fromEntries(S.arts.map(a=>[a.id,a])):{s:{level:S.level,rate:S.rate,lay:S.lay,auto:S.auto,tl:S.tl||"zh"}};
+const toDoc=(col,v)=>JSON.parse(JSON.stringify(col==="known"||col==="forced"?{v}:v));
+const stable=o=>{if(Array.isArray(o))return"["+o.map(stable).join(",")+"]";if(o&&typeof o==="object")return"{"+Object.keys(o).filter(k=>k!=="up"&&k!=="del"&&o[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stable(o[k])).join(",")+"}";return JSON.stringify(o===undefined?null:o)};
+const refOf=(col,k)=>col==="settings"?fdb.doc("users/"+who.uid+"/ja_settings/s"):fdb.collection("users/"+who.uid+"/ja_"+col).doc(k);
+const setSync=st=>{syncSt=st;const el=$("syncSt");const txt={loading:"同期中…",ok:"✓ 同期済み（データは自動でアップロードされています）",offline:"オフライン：いったんこの端末に保存し、ネットにつながると自動でアップロードします",error:"同期でエラーが起きました。しばらくすると自動でやり直します"}[st]||"";
+  if(el){el.textContent=txt;el.className="sync"+(st==="ok"?" ok":"")}};
+let pushT=null;
+syncPush=()=>{if(!fdb||!who||!auth||!auth.currentUser)return;clearTimeout(pushT);pushT=setTimeout(doPush,400)};
+const syncErr=e=>{console.warn(e);setSync("error")};
+const doPush=()=>{let n=0;const now=Date.now();
+  for(const col of COLS){const cur=localMap(col),m=mirror[col]||(mirror[col]={});
+    for(const k of Object.keys(cur)){const d=toDoc(col,cur[k]),st=stable(d);if(m[k]!==st){m[k]=st;n++;refOf(col,k).set(Object.assign(d,{up:now})).catch(syncErr)}}
+    if(col!=="settings")for(const k of Object.keys(m))if(!(k in cur)){delete m[k];n++;refOf(col,k).set({del:true,up:now}).catch(syncErr)}}
+  if(n){saveLocal();if(navigator.onLine===false)setSync("offline")}};
+const applyRemote=(col,k,data)=>{
+  const rs=data&&!data.del?stable(data):null;const cur=localMap(col);const ls=k in cur?stable(toDoc(col,cur[k])):null;
+  const m=mirror[col]||(mirror[col]={});const ms=k in m?m[k]:null;
+  if(ls!==ms&&ls!==rs&&!(col==="settings"&&ms===null))return false; // 本机有还没上传的修改：保留本机的（第一次同步时以云端的设置为准）
+  if(rs===null){delete m[k];
+    if(col==="book")delete S.book[k];else if(col==="known")delete S.known[k];else if(col==="forced")delete S.forced[k];
+    else if(col==="arts"){S.arts=S.arts.filter(a=>a.id!==k);if(S.cur===k){S.cur=null;A=null}}}
+  else{m[k]=rs;const v=Object.assign({},data);delete v.up;delete v.del;
+    if(col==="book")S.book[k]=v;else if(col==="known")S.known[k]=v.v;else if(col==="forced")S.forced[k]=v.v;
+    else if(col==="settings"){for(const f of["level","rate","lay","auto","tl"])if(f in v)S[f]=v[f]}
+    else if(col==="arts"){const i=S.arts.findIndex(a=>a.id===k);if(i<0)S.arts.push(v);else S.arts[i]=v;S.arts.sort((a,b)=>b.at-a.at);
+      if(S.cur===k&&(!A||A.text!==v.text))A=analyze(v.text)}}
+  return true};
+const listen=()=>{unsubs.forEach(u=>u());unsubs=[];setSync("loading");const first=new Set();
+  const done=()=>{saveLocal();refresh();syncPush();if(first.size===COLS.length&&navigator.onLine!==false)setSync("ok")};
+  for(const col of COLS){
+    if(col==="settings")unsubs.push(fdb.doc("users/"+who.uid+"/ja_settings/s").onSnapshot({includeMetadataChanges:true},snap=>{
+      if(!snap.metadata.hasPendingWrites&&snap.exists)applyRemote("settings","s",snap.data());
+      if(!snap.metadata.fromCache)first.add(col);done()},syncErr));
+    else unsubs.push(fdb.collection("users/"+who.uid+"/ja_"+col).onSnapshot({includeMetadataChanges:true},snap=>{
+      snap.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;applyRemote(col,ch.doc.id,ch.type==="removed"?null:ch.doc.data())});
+      if(!snap.metadata.fromCache)first.add(col);done()},syncErr))}};
+const switchUser=u=>{const nw=u?{uid:u.uid,email:u.email||""}:null;
+  if((nw&&nw.uid)!==(who&&who.uid)){who=nw;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(e){}
+    KEY=keyOf(who&&who.uid);S=Object.assign(blank(),readLS(KEY,{}));mirror=readLS(KEY+":m",{});syncSt="";loadPK();
+    const a=S.arts.find(a=>a.id===S.cur);A=a?analyze(a.text):null;$("txt").value=a?a.text:"";$("zhTxt").value=manualTr(a);selW=null;closeSheet();refresh()}
+  else if(nw){who=nw;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(e){}}
+  unsubs.forEach(x=>x());unsubs=[];if(who&&fdb)listen();renderAcct()};
+const AERR={"auth/invalid-email":"メールアドレスの形式が正しくありません","auth/missing-password":"パスワードを入力してください","auth/weak-password":"パスワードが短すぎます（6文字以上）","auth/email-already-in-use":"このメールアドレスは登録済みです。そのままログインしてください",
+  "auth/invalid-credential":"メールアドレスかパスワードが違います","auth/invalid-login-credentials":"メールアドレスかパスワードが違います","auth/wrong-password":"メールアドレスかパスワードが違います","auth/user-not-found":"このメールアドレスはまだ登録されていません","auth/too-many-requests":"試した回数が多すぎます。しばらくしてからもう一度試してください",
+  "auth/network-request-failed":"ネットにつながりません。接続を確認してもう一度試してください","auth/missing-email":"メールアドレスを入力してください"};
+const aerr=e=>AERR[e&&e.code]||("エラー："+((e&&e.code)||e));
+const guestHas=()=>{const g=readLS(keyOf(null),null);return g&&(Object.keys(g.book||{}).length||Object.keys(g.known||{}).length||(g.arts||[]).length)?g:null};
+const renderAcct=()=>{
+  $("acctBox").hidden=!CFG;$("acctBtn").hidden=!CFG;if(!CFG)return;
+  $("acctBtn").textContent=who?"👤 "+(who.email||"ログイン中").split("@")[0]:"ログイン";
+  if(!who){$("acct").innerHTML=`<p class="st">ログインすると、単語帳が自動でアップロードされます。別のスマホやパソコンでも、同じアカウントでログインすれば見られます。家族はそれぞれ自分のアカウントを使えば、データが混ざりません。ログインしなくても使えます（その場合、データはこの端末にだけ保存されます）。中国語版と同じアカウントが使えますが、単語帳は別々に保存されます。</p>
+    <form class="form" id="authForm" autocomplete="on"><input type="email" id="aEmail" placeholder="メールアドレス" autocomplete="email" required><input type="password" id="aPw" placeholder="パスワード（6文字以上）" autocomplete="current-password">
+    <div class="btns" style="margin:0"><button class="b1" type="submit">ログイン</button><button class="b2" type="button" id="aUp">新規登録</button><button class="b2" type="button" id="aReset">パスワードを忘れた</button></div>
+    <div class="err" id="aErr" role="alert"></div></form>${fb?"":`<p class="sync">${navigator.onLine===false?"今はネットにつながっていません。つながるとログインできます。":"アカウントサービスに接続中…"}</p>`}`;return}
+  const g=guestHas(),gm=readLS(KEY+":gm",false);
+  $("acct").innerHTML=`<p>ログイン中：<b>${esc(who.email)}</b></p><p class="sync" id="syncSt"></p>
+    ${g&&!gm?`<p class="st">この端末に、ログイン前に保存した単語があります。あなたのものなら、このアカウントにまとめられます。</p><div class="btns"><button class="b1" id="aMerge">この端末のデータをアカウントにまとめる</button><button class="b2" id="aNoMerge">まとめない</button></div>`:""}
+    <div class="btns"><button class="b2" id="aOut">ログアウト</button></div>
+    <p class="st">ログアウトしても、このアカウントのデータはクラウドに残り、次にログインすると自動でダウンロードされます。</p>`;
+  setSync(syncSt||(fb?"loading":"offline"))};
+document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;e.preventDefault();if(!auth){$("aErr").textContent="アカウントサービスにまだ接続できていません。少ししてからもう一度試してください";return}
+  try{$("aErr").textContent="ログイン中…";await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value);toast("ログインしました")}catch(x){$("aErr").textContent=aerr(x)}});
+document.addEventListener("click",async e=>{const id=e.target.id;
+  if(id==="acctBtn"){showTab("set");return}
+  if(id==="aUp"){if(!auth)return;try{$("aErr").textContent="登録中…";await auth.createUserWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value);toast("登録してログインしました")}catch(x){$("aErr").textContent=aerr(x)}}
+  if(id==="aReset"){if(!auth)return;const em=$("aEmail").value.trim();if(!em){$("aErr").textContent="先に上でメールアドレスを入力してください";return}
+    try{await auth.sendPasswordResetEmail(em);$("aErr").textContent="パスワード再設定のメールを送りました（迷惑メールフォルダーも見てください）"}catch(x){$("aErr").textContent=aerr(x)}}
+  if(id==="aOut"){if(auth)await auth.signOut().catch(()=>{});else switchUser(null);toast("ログアウトしました")}
+  if(id==="aMerge"){const g=guestHas();if(g)mergeData(g);try{localStorage.setItem(KEY+":gm","true")}catch(x){}renderAcct();toast("このアカウントにまとめました")}
+  if(id==="aNoMerge"){try{localStorage.setItem(KEY+":gm","true")}catch(x){}renderAcct()}
+});
+addEventListener("online",()=>{if(!fb&&CFG)initSync();else if(who&&fdb)setSync(syncSt==="ok"?"ok":"loading")});
+addEventListener("offline",()=>{if(who)setSync("offline")});
+let initing=false;
+const initSync=async()=>{if(!CFG||fb||initing)return;initing=true;renderAcct();
+  try{const base="https://www.gstatic.com/firebasejs/"+FBV+"/";await loadScript(base+"firebase-app-compat.js");await loadScript(base+"firebase-auth-compat.js");await loadScript(base+"firebase-firestore-compat.js");
+    fb=window.firebase;fb.initializeApp(CFG);auth=fb.auth();fdb=fb.firestore();try{await fdb.enablePersistence({synchronizeTabs:true})}catch(x){}
+    auth.onAuthStateChanged(u=>switchUser(u))}
+  catch(x){fb=null;if(who)setSync("offline")}
+  initing=false;renderAcct()};
+
+/* ---------- 启动 ---------- */
+if(!DM.size){document.querySelector("main").innerHTML='<div class="empty">辞書を準備できませんでした。初めて開くときはネット接続が必要です。つながったらページを再読み込みしてください。</div>'}
+else{const a=S.arts.find(a=>a.id===S.cur);if(a){$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text)}refresh();autoTr();if(!S.level)toast("はじめに「設定」で英語のレベルを選んでください")}
+renderAcct();initSync();
+let rzT;addEventListener("resize",()=>{if(!S.lay&&A){clearTimeout(rzT);rzT=setTimeout(renderRead,200)}});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
