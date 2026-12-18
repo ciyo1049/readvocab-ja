@@ -1,4 +1,4 @@
-const V="readvocab-ja-v3";
+const V="readvocab-ja-v4";
 // 辞書は初回にページが組み立てて別のキャッシュ（readvocab-ja-dict）に保存する
 const FILES=["./","index.html","manifest.webmanifest","firebase-config.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
