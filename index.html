@@ -881,7 +881,7 @@ const newWords=()=>A?[...A.words.values()].filter(x=>isNew(x.w)&&!(S.book[x.w]&&
 const syn=window.speechSynthesis;let voices=[];
 const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoiceschanged=lv}
 const LANGS={en:"en-US",zh:"zh-CN",ja:"ja-JP"};const voiceFor=l=>{const p=l==="en"?/^en[-_]US/i:l==="ja"?/^ja/i:/^zh[-_](CN|Hans)/i,q=l==="en"?/^en/i:l==="ja"?/^ja/i:/^zh/i;return voices.find(v=>p.test(v.lang))||voices.find(v=>q.test(v.lang))};
-const speak=(text,lang,btn)=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR)arPause();try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+const speak=(text,lang,btn)=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR){arHold();if(tab==="book")arAuto()}try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
   const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang]||"zh-CN";const v=voiceFor(lang);if(v)u.voice=v;u.rate=S.rate||1;
   if(btn){u.onstart=()=>btn.classList.add("playing");u.onend=u.onerror=()=>btn.classList.remove("playing")}syn.speak(u)}catch(e){toast("読み上げに失敗しました")}};
 const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -1312,8 +1312,14 @@ const arShow=()=>{const on=!!AR,p=on&&AR.paused;$("arBtn").setAttribute("aria-pr
   if(on&&AR.cur){const el=document.querySelector(`#book .it[data-item="${CSS.escape(AR.cur)}"]`);if(el)el.classList.add("reading")}};
 const arHush=()=>{try{syn&&syn.cancel()}catch(e){}laStop()};
 const arStop=()=>{if(!AR)return;AR=null;arHush();arShow()};
-const arPause=()=>{if(!AR||AR.paused)return;AR.paused=true;AR.run++;arHush();arShow()};
-const arResume=()=>{if(!AR)return;AR.paused=false;AR.run++;arErr=0;arHush();arRun(AR,AR.run)};
+const arPause=()=>{if(!AR)return;AR.auto=false;if(AR.paused){arShow();return}AR.paused=true;AR.run++;arHush();arShow()};
+const arResume=()=>{if(!AR)return;AR.paused=false;AR.auto=false;AR.run++;arErr=0;arHush();arRun(AR,AR.run)};
+/* 朗读中去查单词、看原文、换到别的页面：先暂停（记下是“临时暂停”），回到单词本、关掉单词卡后，从刚才那个词重新接着读。
+   自己按了「暂停」的，不会自动继续。 */
+const arHold=()=>{if(!AR||AR.paused)return;AR.paused=true;AR.auto=true;AR.run++;arHush();arShow()};
+const arAuto=()=>{if(!AR||!AR.paused||!AR.auto)return;let n=0;
+  const go=()=>{if(!AR||!AR.paused||!AR.auto||tab!=="book"||RQ||$("sheet").classList.contains("open"))return;AR.step=0;arResume()};
+  const wait=()=>{if(syn&&syn.speaking&&n++<40)return setTimeout(wait,250);setTimeout(go,700)};setTimeout(wait,300)};
 // 从第 i 个词开始读（朗读中或暂停时点单词卡片，也会用到）
 const arFrom=w=>{if(!AR)return;const i=AR.ws.indexOf(w);if(i<0)return;AR.i=i;AR.step=0;AR.paused=false;AR.run++;arErr=0;arHush();arRun(AR,AR.run)};
 const arStart=()=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}
@@ -1382,7 +1388,7 @@ const artOf=v=>{if(!v)return null;let a=v.srcId&&S.arts.find(a=>a.id===v.srcId);
   const k=sentKey(v.sent);if(k.length>=8&&(a=S.arts.find(a=>a.text.includes(k))))return a;
   return v.src&&!v.list?S.arts.find(a=>a.title===v.src)||null:null};
 const goArt=w=>{const v=S.book[w],a=artOf(v);if(!a){toast("元の文章が見つかりません（削除されたかもしれません）");return}
-  bookY=scrollY;fromBook=true;arStop();
+  bookY=scrollY;fromBook=true;arHold();
   S.cur=a.id;save();$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text);TR.err="";closeSheet();refresh();showTab("read");autoTr();
   const k=sentKey(v.sent),at=k?a.text.indexOf(k):-1;let pi=at<0?-1:A.paras.findIndex(([s,e])=>at>=s&&at<e);
   const prs=document.querySelectorAll("#read .pr");let el=null;
@@ -1471,7 +1477,7 @@ const openSheet=(w,keep,quiet,ph)=>{
   $("sheet").classList.add("open");hlShowTr();
   if(!keep)document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel")),document.querySelectorAll(`.t[data-w="${CSS.escape(w)}"]`).forEach(e=>e.classList.add("sel"));
 };
-const closeSheet=()=>{selW=null;selPh=null;HL=null;hlClear();$("sheet").classList.remove("open");document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel"))};
+const closeSheet=()=>{selW=null;selPh=null;HL=null;hlClear();$("sheet").classList.remove("open");document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel"));if(tab==="book")arAuto()};
 
 /* ---------- 点单词时，把翻译里对应的意思也高亮 ---------- */
 // 从词典释义里取出中文词：去掉 n. vt. 和 [计] 这类标记，按标点切开
@@ -1557,12 +1563,12 @@ const go=()=>{const text=$("txt").value.trim();if(!text){toast("先に英語の�
   S.arts.unshift(art);S.arts=S.arts.slice(0,30);S.cur=id;save();
   A=analyze(text);TR.err="";closeSheet();refresh();window.scrollTo(0,0);if(!zm)autoTr()};
 let pendingGo=false;
-const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arStop()}
+const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arHold()}
   tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
   ["read","list","book","set"].forEach(n=>$("tab-"+n).hidden=n!==t);if(t!=="book"&&RQ){RQ=null;$("rev").hidden=true;$("book").hidden=false}
   if(t!=="read")fromBook=false;$("backBar").hidden=!(t==="read"&&fromBook);
   // 回到单词本时，停在离开前的位置
-  window.scrollTo(0,t==="book"&&bookY!=null?bookY:0)};
+  window.scrollTo(0,t==="book"&&bookY!=null?bookY:0);if(t==="book")arAuto()};
 document.addEventListener("click",e=>{
   const g=s=>e.target.closest(s);let x;
   if((x=g("[data-wake]")))return wakeSet(x.dataset.wake==="1");
