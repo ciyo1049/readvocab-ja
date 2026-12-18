@@ -82,6 +82,8 @@ body:has(#sheet.open) main{padding-bottom:65vh}
 .wl p{margin:0}
 .sent{font-size:14px;color:var(--sub);margin-top:4px}
 .sent b{color:var(--ink)}
+.asent{margin-top:6px;padding-top:4px;border-top:1px dashed var(--line)}
+.asent .tg{display:inline-block;font-size:11px;line-height:18px;padding:0 6px;margin-right:6px;border-radius:9px;border:1px solid var(--line);color:var(--sub);vertical-align:1px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pill{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--sub);cursor:pointer;font-size:13px;white-space:nowrap}
 .pill[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -1108,11 +1110,20 @@ const renderWL=()=>{$("wlBox").innerHTML=Object.entries(WL).map(([id,L])=>{const
 /* ---------- 单词本操作 ---------- */
 // 「文章里的词」：从文章加的（有 srcId），或词表/导入里已有、又在文章里加了一次的（inArt）
 const inArt=w=>{const v=S.book[w];return !!v&&(!!v.srcId||!!v.inArt||!v.list)};
+// 词表（1900）里的词又在文章里出现：例句以词表为主，文章里的原句另外放在下面（aSent）
+const ACache=new Map();
+const artSentOf=(w,v)=>{if(!v)return null;if(v.aSent)return{t:v.aSent,raw:v.aRaw||w};
+  if(!v.list||!v.srcId)return null;const a=S.arts.find(a=>a.id===v.srcId);if(!a)return null;
+  let an=ACache.get(a.id);if(!an||an.text!==a.text){an=analyze(a.text);ACache.set(a.id,an)}
+  const x=an.words.get(w);if(!x)return null;const[s,e]=an.sents[x.si]||[0,0];let t=a.text.slice(s,e).trim();if(t.length>220)t=t.slice(0,217)+"…";
+  return t&&t!==v.sent?{t,raw:x.raw}:null};
+// 在文章里点「也加进」时，记下这篇文章里的那句话
+const artKeep=(w,v)=>{const x=A&&A.words.get(w);if(!x)return;const st=sentOf(x.si,x.raw);if(st.t&&st.t!==v.sent){v.aSent=st.t;v.aRaw=st.raw}};
 const addBook=(w,on)=>{const v=S.book[w];
   if(on){if(!v){const x=A&&A.words.get(w);const st=x?sentOf(x.si,x.raw):{t:"",raw:w};
       S.book[w]={added:Date.now(),ms:false,sent:st.t,raw:st.raw,src:A&&S.cur?(S.arts.find(a=>a.id===S.cur)||{}).title||"":"",srcId:A&&S.cur||""}}
-    else if(!inArt(w)){v.inArt=1;if(A&&S.cur)v.srcId=S.cur;toast("「文章の単語」にも入れました（意味と例文は単語リストのまま）")}}
-  else if(v&&v.list&&inArt(w)){delete v.inArt;delete v.srcId;toast("「文章の単語」から外しました（単語リストには残っています）")} // 词表/导入那份留着
+    else if(!inArt(w)){v.inArt=1;if(A&&S.cur)v.srcId=S.cur;artKeep(w,v);toast("「文章の単語」にも入れました（単語リストの例文が先、文章の元の文はその下に表示）")}}
+  else if(v&&v.list&&inArt(w)){delete v.inArt;delete v.srcId;["aSent","aRaw","asentZh","asentJa"].forEach(k=>delete v[k]);toast("「文章の単語」から外しました（単語リストには残っています）")} // 词表/导入那份留着
   else delete S.book[w];save();refresh()};
 const setKnown=w=>{S.known[w]=Date.now();delete S.forced[w];save();refresh();toast(`覚えました：${w} は知っている単語`)};
 const setMs=(w,on)=>{if(S.book[w]){S.book[w].ms=on;save();refresh()}};
@@ -1158,6 +1169,7 @@ const translate=async()=>{const art=curArt();if(!art||!A||TR.busy)return;
 const autoTr=()=>{const art=curArt(),k=tk();if(S.auto!==false&&art&&!(art[k]&&art[k].filter(Boolean).length))translate()};
 /* ---------- 例句翻译：文章里加的词、单词榜里的例句，自动翻一句（存起来，下次不用再联网） ---------- */
 const SK="sentJa",STL="ja"; // 存到哪个栏位、翻成什么语言
+const ASK="a"+SK; // 文章原句的翻译存在这里（asentZh / asentJa）
 let STR=readLS(KEY+":str",{});const STRbad=new Set();
 const strSave=()=>{const ks=Object.keys(STR);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete STR[k]);try{localStorage.setItem(KEY+":str",JSON.stringify(STR))}catch(e){}};
 const sKey=t=>String(t||"").trim();
@@ -1167,12 +1179,17 @@ const trSent=async t=>{const k=sKey(t);if(STR[k])return STR[k];if(STRbad.has(k))
   for(const eng of ["google","mymemory"]){try{const z=(await ENG[eng].fn(k,STL)).trim();if(z){STR[k]=z;strSave();return z}}catch(e){}}
   STRbad.add(k);return ""};
 // 排队一句一句翻；翻好一句就把它填进画面
-const stFill=(t,z)=>{document.querySelectorAll(".zhs[data-st]").forEach(el=>{if(el.dataset.st===t){el.textContent=z;el.hidden=false}})};
+// 填进去的那一行如果在屏幕上方（看不到的地方），把页面往下补同样的高度，正在看的地方就不会被挤得跳动
+const stFill=(t,z)=>{document.querySelectorAll(".zhs[data-st]").forEach(el=>{if(el.dataset.st!==t)return;
+  const p=el.parentElement,ref=el.previousElementSibling||p,up=el.hidden&&p&&ref.getBoundingClientRect().bottom<0,h0=up?p.getBoundingClientRect().height:0;
+  el.textContent=z;el.hidden=false;
+  if(up){const d=p.getBoundingClientRect().height-h0;if(d>0)window.scrollBy(0,d)}})};
 let stTold=false;
 const stRun=async()=>{if(stBusy)return;stBusy=true;let changed=0;
   if(stQ.length>=10&&!stTold){stTold=true;toast(`${stQ.length} 個の例文を翻訳しています。できたものから表示します`,3500)}
   while(stQ.length){const t=stQ.shift();const z=await trSent(t);if(!z)continue;stFill(t,z);
-    for(const v of Object.values(S.book))if(v.sent&&!v[SK]&&!v.ja&&sKey(v.sent)===t){v[SK]=z;changed++}
+    for(const v of Object.values(S.book)){if(v.sent&&!v[SK]&&!v.ja&&sKey(v.sent)===t){v[SK]=z;changed++}
+      if(v.aSent&&!v[ASK]&&sKey(v.aSent)===t){v[ASK]=z;changed++}}
     if(changed>=10){save();changed=0} // 每翻好 10 句存一次，中途关掉也不白翻
     await sleep(150)}
   stBusy=false;if(changed)save()};
@@ -1182,7 +1199,9 @@ const stNeed=(list,front)=>{if(S.auto===false||navigator.onLine===false)return;
   stQ=front?[...add,...stQ.filter(t=>!add.includes(t))]:[...stQ,...add.filter(t=>!stQ.includes(t))];stRun()};
 // 单词本里有例句、没有翻译的词（主要是从文章加的词）：有存过的翻译就直接用，没有的按单词本里显示的顺序去翻
 const bookSentTr=ls=>{let ch=false;const need=[];
-  for(const[,v]of(ls||Object.entries(S.book))){if(!v.sent||v[SK]||v.ja)continue;const k=sKey(v.sent);if(STR[k]){v[SK]=STR[k];ch=true;stFill(k,STR[k])}else need.push(k)}
+  const one=(v,t,f)=>{if(v[f])return;const k=sKey(t);if(STR[k]){v[f]=STR[k];ch=true;stFill(k,STR[k])}else need.push(k)};
+  for(const[w,v]of(ls||Object.entries(S.book))){if(v.sent&&!v.ja)one(v,v.sent,SK);
+    const as=inArt(w)&&artSentOf(w,v);if(as){if(v.aSent!==as.t){v.aSent=as.t;v.aRaw=as.raw;ch=true}one(v,as.t,ASK)}}
   if(ch)save();stNeed(need,true)};
 
 /* ---------- 渲染 ---------- */
@@ -1253,11 +1272,13 @@ const renderSrc=every=>{const n={all:every.length,art:0,wl:0},imp=new Map();
     return (k==="all"||c)?`<button class="b2" data-src="${esc(k)}" aria-pressed="${bSrc===k}">${esc(t)} ${c}</button>`:""}).join("")+
     (bSrc.startsWith("imp:")?`<button class="pill" data-impdel="${esc(bSrc.slice(4))}">このインポート分を削除</button>`:"")};
 const delImp=id=>{for(const[w,v]of Object.entries(S.book)){
+    const as0=v.list===id&&!(v.also&&v.also.length)&&(v.srcId||v.inArt)?artSentOf(w,v):null,az0=v[ASK]; // 删掉词表后，文章原句变回主例句
     if(v.also){v.also=v.also.filter(l=>l!==id);if(!v.also.length)delete v.also}
     if(v.list!==id)continue;
     if(v.also&&v.also.length){v.list=v.also.shift();if(!v.also.length)delete v.also} // 还属于别的词表：留下
     else if(v.srcId||v.inArt){["list","zh","ja","sentJa","ipa","src","tag","no"].forEach(k=>delete v[k])} // 文章里也加过的词，留下文章那一份
-    else delete S.book[w]}
+    else delete S.book[w];
+    if(as0&&S.book[w]&&!v.list){v.sent=as0.t;v.raw=as0.raw;delete v.sentZh;delete v.sentJa;if(az0)v[SK]=az0;["aSent","aRaw","asentZh","asentJa"].forEach(k=>delete v[k])}}
   setSrc("all");save();refresh();toast("このインポート分を削除しました")};
 const renderBook=()=>{
   const every=Object.entries(S.book);
@@ -1277,17 +1298,17 @@ const renderBook=()=>{
   let ls=all.filter(([,v])=>(filt==="all"||(filt==="done"?v.ms:!v.ms))).sort((a,b)=>b[1].added-a[1].added);
   // 检索：英文看单词和例句，中文看释义和例句翻译
   const q=bQ.trim().toLowerCase();
-  if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,v.jaNote].some(t=>t&&String(t).toLowerCase().includes(q)))
+  if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,v.jaNote,v.aSent,v[ASK]].some(t=>t&&String(t).toLowerCase().includes(q)))
     .sort((a,b)=>(b[0].toLowerCase().startsWith(q)?2:b[0].toLowerCase().includes(q)?1:0)-(a[0].toLowerCase().startsWith(q)?2:a[0].toLowerCase().includes(q)?1:0));
   $("bqX").hidden=!q;$("bqN").textContent=q?`${ls.length} 件見つかりました`:"";
   const pn=PK.size;[...PK].forEach(w=>{if(!S.book[w])PK.delete(w)});if(PK.size!==pn)savePK();pkCount();if(showTbl)renderTbl();
   document.querySelectorAll("[data-bs]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.bs===bSort)));
   if(bSort!=="time"&&!q)ls.sort((a,b)=>a[0].localeCompare(b[0]));
-  const one=([w,v])=>`<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
+  const one=([w,v])=>{const as=inArt(w)&&artSentOf(w,v),az=as&&(v[ASK]||STR[sKey(as.t)]);return `<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
     <div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}
-    <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}${!v.sentJa&&v.sent&&!v.ja?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal data-st="${esc(sKey(v.sent))}" hidden></div>`:""}
+    <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}${!v.sentJa&&v.sent&&!v.ja?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal data-st="${esc(sKey(v.sent))}" hidden></div>`:""}${as?`<div class="asent"><div class="sent" lang="en"><span class="tg">原文</span>${sentHTML(as.t,as.raw)}</div><div class="sent zhs${quiz?" hide":""}"${STL==="ja"?' lang="ja"':""} data-reveal data-st="${esc(sKey(as.t))}"${az?"":" hidden"}>${esc(az||"")}</div></div>`:""}
     <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
-    <div class="rc">${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:`<button class="say" data-say="${esc(jaSay(mean(w)))}" data-l="ja" aria-label="日本語で読む">${ico}</button>`}${artOf(v)?`<button class="goArt" data-goart="${esc(w)}" aria-label="元の文章へ" title="この文がある文章に移動します">元の文</button>`:""}</div></div>`;
+    <div class="rc">${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:`<button class="say" data-say="${esc(jaSay(mean(w)))}" data-l="ja" aria-label="日本語で読む">${ico}</button>`}${artOf(v)?`<button class="goArt" data-goart="${esc(w)}" aria-label="元の文章へ" title="この文がある文章に移動します">元の文</button>`:""}</div></div>`};
   let body="";
   if(bSort==="cat"){const G=new Map();ls.forEach(e=>{const c=catOf(e[0]);if(!G.has(c))G.set(c,[]);G.get(c).push(e)});
     const order=[...new Set([...CATS.map(c=>c[0]),...POSCAT.map(c=>c[1]),"その他"])];
@@ -1416,12 +1437,12 @@ const arRun=async(me,run)=>{const live=()=>AR===me&&me.run===run&&!me.paused;
 let bookY=null,fromBook=false;
 const sentKey=s=>String(s||"").replace(/…$/,"").trim();
 const artOf=v=>{if(!v)return null;let a=v.srcId&&S.arts.find(a=>a.id===v.srcId);if(a)return a;
-  const k=sentKey(v.sent);if(k.length>=8&&(a=S.arts.find(a=>a.text.includes(k))))return a;
+  const k=sentKey(v.aSent||v.sent);if(k.length>=8&&(a=S.arts.find(a=>a.text.includes(k))))return a;
   return v.src&&!v.list?S.arts.find(a=>a.title===v.src)||null:null};
 const goArt=w=>{const v=S.book[w],a=artOf(v);if(!a){toast("元の文章が見つかりません（削除されたかもしれません）");return}
   bookY=scrollY;fromBook=true;arHold();
   S.cur=a.id;save();$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text);TR.err="";closeSheet();refresh();showTab("read");autoTr();
-  const k=sentKey(v.sent),at=k?a.text.indexOf(k):-1;let pi=at<0?-1:A.paras.findIndex(([s,e])=>at>=s&&at<e);
+  const as=artSentOf(w,v),k=sentKey(as?as.t:v.sent),at=k?a.text.indexOf(k):-1;let pi=at<0?-1:A.paras.findIndex(([s,e])=>at>=s&&at<e);
   const prs=document.querySelectorAll("#read .pr");let el=null;
   if(pi>=0&&prs[pi])el=prs[pi].querySelector(`.t[data-w="${CSS.escape(w)}"]`)||prs[pi];
   if(!el)el=document.querySelector(`#read .t[data-w="${CSS.escape(w)}"]`);
@@ -1505,10 +1526,18 @@ const openSheet=(w,keep,quiet,ph)=>{
    ${inb?`<button class="pill" data-ms="${esc(w)}" aria-pressed="${!!inb.ms}">${inb.ms?"✓ 覚えた":"覚えたにする"}</button>`:""}
    ${nw?`<button class="pill" data-known="${esc(w)}">知ってる（もう印を付けない）</button>`:`<button class="pill" data-forced="${esc(w)}">よく知らないので印を付ける</button>`}
   </div>`;
-  $("sheet").classList.add("open");hlShowTr();
+  padOff();$("sheet").classList.add("open");hlShowTr();
   if(!keep)document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel")),document.querySelectorAll(`.t[data-w="${CSS.escape(w)}"]`).forEach(e=>e.classList.add("sel"));
 };
-const closeSheet=()=>{selW=null;selPh=null;HL=null;hlClear();$("sheet").classList.remove("open");document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel"));if(tab==="book")arAuto()};
+// 单词卡打开时页面下面会多出空白（好让最后几行也能露出来）。收起时如果马上去掉，停在下面的页面会突然往上跳，
+// 所以先留着需要的那一段，等往上滑的时候再慢慢收回
+const mainEl=document.querySelector("main");let padK=0,padB=0;
+const padOff=()=>{padK=0;mainEl.style.paddingBottom=""};
+addEventListener("scroll",()=>{if(!padK)return;const need=padB+Math.max(0,scrollY+innerHeight-(document.documentElement.scrollHeight-padK+padB));
+  if(need<padK-1){if(need<=padB+1)padOff();else{padK=need;mainEl.style.paddingBottom=need+"px"}}},{passive:true});
+const closeSheet=()=>{selW=null;selPh=null;HL=null;hlClear();const y=scrollY,wasOpen=$("sheet").classList.contains("open");padOff();$("sheet").classList.remove("open");
+  if(wasOpen){padB=parseFloat(getComputedStyle(mainEl).paddingBottom)||0;const over=y+innerHeight-document.documentElement.scrollHeight;
+    if(over>0){padK=padB+over;mainEl.style.paddingBottom=padK+"px"}if(scrollY!==y)window.scrollTo(0,y)}document.querySelectorAll(".t.sel").forEach(e=>e.classList.remove("sel"));if(tab==="book")arAuto()};
 
 /* ---------- 点单词时，把翻译里对应的意思也高亮 ---------- */
 // 从词典释义里取出中文词：去掉 n. vt. 和 [计] 这类标记，按标点切开
@@ -1555,7 +1584,7 @@ const hlApply=async()=>{const H=HL;if(!H)return;
   else HLtxt=`<span class="st" style="margin:0">訳文の中に対応する言葉が見つかりませんでした</span>`;
   hlShowTr()};
 // 点的是文章里的词，还是单词本／单词榜例句里的词
-const hlFrom=x=>{const pr=x.closest("#read .pr"),it=x.closest(".it"),zs=it&&it.querySelector(".sent.zhs:not(.hide)");
+const hlFrom=x=>{const pr=x.closest("#read .pr"),it=x.closest(".asent,.it"),zs=it&&[...it.querySelectorAll(".sent.zhs:not(.hide):not([hidden])")].find(e=>e.parentElement.closest(".asent,.it")===it);
   if(pr)HL={pi:[...document.querySelectorAll("#read .pr")].indexOf(pr),w:x.dataset.w,ph:x.dataset.ph||null};
   else if(zs)HL={el:zs,w:x.dataset.w,ph:null};
   else{HL=null;hlClear();return}
@@ -1594,7 +1623,7 @@ const go=()=>{const text=$("txt").value.trim();if(!text){toast("先に英語の�
   S.arts.unshift(art);S.arts=S.arts.slice(0,30);S.cur=id;save();
   A=analyze(text);TR.err="";closeSheet();refresh();window.scrollTo(0,0);if(!zm)autoTr()};
 let pendingGo=false;
-const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arHold()}
+const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arHold()}padOff();
   tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
   ["read","list","book","set"].forEach(n=>$("tab-"+n).hidden=n!==t);if(t!=="book"&&RQ){RQ=null;$("rev").hidden=true;$("book").hidden=false}
   if(t!=="read")fromBook=false;$("backBar").hidden=!(t==="read"&&fromBook);
@@ -1742,7 +1771,7 @@ $("toList").onclick=()=>showTab("list");
 $("lvbtn").onclick=()=>showTab("set");
 $("sortOrd").onclick=()=>{sortHard=false;$("sortOrd").setAttribute("aria-pressed","true");$("sortHard").setAttribute("aria-pressed","false");renderList()};
 $("sortHard").onclick=()=>{sortHard=true;$("sortHard").setAttribute("aria-pressed","true");$("sortOrd").setAttribute("aria-pressed","false");renderList()};
-$("addAll").onclick=()=>{const ws=newWords();ws.forEach(x=>{if(!S.book[x.w]){const st=sentOf(x.si,x.raw);S.book[x.w]={added:Date.now(),ms:false,sent:st.t,raw:st.raw,src:"",srcId:S.cur||""}}else if(!inArt(x.w)){S.book[x.w].inArt=1;if(S.cur)S.book[x.w].srcId=S.cur}});save();refresh();toast(`${ws.length} 語を追加しました`)};
+$("addAll").onclick=()=>{const ws=newWords();ws.forEach(x=>{if(!S.book[x.w]){const st=sentOf(x.si,x.raw);S.book[x.w]={added:Date.now(),ms:false,sent:st.t,raw:st.raw,src:"",srcId:S.cur||""}}else if(!inArt(x.w)){S.book[x.w].inArt=1;if(S.cur)S.book[x.w].srcId=S.cur;artKeep(x.w,S.book[x.w])}});save();refresh();toast(`${ws.length} 語を追加しました`)};
 $("quiz").onclick=()=>{quiz=!quiz;$("quiz").setAttribute("aria-pressed",String(quiz));renderBook()};
 $("review").onclick=startReview;
 $("wlBtn").onclick=()=>{const b=$("wlBox"),on=b.hidden;b.hidden=!on;$("wlBtn").setAttribute("aria-pressed",String(on));if(on)renderWL()};
@@ -1761,7 +1790,12 @@ $("expCopy").onclick=async()=>{try{await navigator.clipboard.writeText(dump());t
 const mergeData=d=>{
   S.level=S.level||d.level||0;Object.assign(S.known,d.known||{});Object.assign(S.forced,d.forced||{});
   // 已经有、而且比较新的词不覆盖，但也算进这批导入里
-  for(const[w,v]of Object.entries(d.book||{})){const L=S.book[w];if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list];
+  for(const[w,v]of Object.entries(d.book||{})){const L=S.book[w];
+    // 先从文章加的词，又导入了词表（1900）：词表的例句当主例句，文章原句放到 aSent
+    if(L&&v&&v.list&&v.sent&&!L.list){if(L.sent&&L.sent!==v.sent&&!L.aSent){L.aSent=L.sent;L.aRaw=L.raw;if(L[SK])L[ASK]=L[SK]}
+      delete L.sentZh;delete L.sentJa;const ms=!!(L.ms||v.ms),ad=Math.min(L.added||v.added||Date.now(),v.added||Date.now()),sid=L.srcId;
+      Object.assign(L,v,{ms,added:ad});if(sid)L.srcId=sid;else L.inArt=1;if(L.also){L.also=L.also.filter(l=>l!==v.list);if(!L.also.length)delete L.also}}
+    if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list];
     if(L&&v&&wNo(v)&&!wNo(L))L.no=wNo(v)} // 已有的词也记下导入里的编号，选编号范围时用
   for(const[w,v]of Object.entries(d.book||{}))if((DM.has(w)||(v&&(v.zh||v.ja)))&&(!S.book[w]||(v.added||0)>(S.book[w].added||0)||v.ms)){const L=S.book[w];S.book[w]=Object.assign({},L,v,{ms:!!((L&&L.ms)||v.ms),added:Math.min((L&&L.added)||v.added||Date.now(),v.added||Date.now())});
     // 原来已经属于别的词表的词，导入后两边都算（不会从原来的词表里消失）
