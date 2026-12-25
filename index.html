@@ -1195,8 +1195,38 @@ let STR=readLS(KEY+":str",{});const STRbad=new Set();
 const strSave=()=>{const ks=Object.keys(STR);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete STR[k]);try{localStorage.setItem(KEY+":str",JSON.stringify(STR))}catch(e){}};
 const sKey=t=>String(t||"").trim();
 let stQ=[],stBusy=false;
+/* 自己粘贴的翻译：按段对应，再把段里的句子一句一句对上，例句就用粘贴的翻译 */
+const MK=SK==="sentZh"?"zh":"ja";
+const cutSent=t=>{t=t.trim();return t.length>220?t.slice(0,217)+"…":t}; // 和 sentOf 一样的截法
+const trSplit=s=>(s.replace(/([^\x00-\x7f])\.(?=\s|$)/g,"$1．").match(/[^。！？!?．\n]+(?:[。！？!?．]+["”’」』）)\]]*|\n|$)/g)||[]).map(x=>x.trim()).filter(x=>/[^\s\d.,，、。！？!?．"“”‘’「」『』（）()\[\]…—-]/.test(x));
+// 句数一样就按顺序对；不一样时，按句子长短找最合适的对法（一句对两句、两句对一句……）
+const alignTr=(en,zh)=>{const n=en.length,m=zh.length,res=en.map(()=>"");if(!n||!m)return res;
+  if(n===m)return zh.slice();if(n===1)return[zh.join("")];if(m===1)return en.map(()=>zh[0]);
+  const sum=a=>a.reduce((p,x)=>(p.push(p[p.length-1]+x.length),p),[0]),E=sum(en),Z=sum(zh),c=Z[m]/E[n];
+  const ST=[[1,1,0],[1,2,1],[2,1,1],[1,3,2.2],[3,1,2.2],[2,2,1.8],[1,0,4],[0,1,4]];
+  const D=Array.from({length:n+1},()=>Array(m+1).fill(Infinity)),B=Array.from({length:n+1},()=>Array(m+1).fill(null));D[0][0]=0;
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++)if(D[i][j]<Infinity)for(const[a,b,p]of ST){if(i+a>n||j+b>m)continue;
+    const x=c*(E[i+a]-E[i]),y=Z[j+b]-Z[j],d=D[i][j]+p+(a&&b?Math.abs(x-y)/Math.sqrt(x+y+1):0);if(d<D[i+a][j+b]){D[i+a][j+b]=d;B[i+a][j+b]=[a,b]}}
+  for(let i=n,j=m;i>0||j>0;){const s=B[i][j];if(!s)break;const[a,b]=s;for(let q=i-a;q<i;q++)res[q]=zh.slice(j-b,j).join("");i-=a;j-=b}
+  return res};
+const MC=new WeakMap(); // 每篇文章算一次：英文句子 → 粘贴的翻译
+const manMap=a=>{const z=a[MK];if(a[MK+"Src"]!=="manual"||!Array.isArray(z)||!z.length)return null;
+  let c=MC.get(z);if(c&&c.text===a.text)return c.m;const an=analyze(a.text),m=new Map();
+  const ens=(s,e)=>an.sents.filter(x=>x[0]>=s&&x[0]<e).map(x=>cutSent(a.text.slice(x[0],x[1]))).filter(t=>/[A-Za-z]/.test(t));
+  const put=(en,zh)=>alignTr(en,zh).forEach((t,i)=>{if(t&&!m.has(en[i]))m.set(en[i],t)});
+  if(z.length===an.paras.length)an.paras.forEach(([s,e],i)=>put(ens(s,e),trSplit(z[i]||"")));
+  else put(ens(0,a.text.length),z.flatMap(x=>trSplit(x||""))); // 段数对不上：整篇一起对
+  MC.set(z,{text:a.text,m});return m};
+const manTr=(t,id)=>{const k=sKey(t);if(!k)return"";const own=id&&S.arts.find(a=>a.id===id);
+  for(const a of own?[own,...S.arts]:S.arts){const m=manMap(a),z=m&&m.get(k);if(z)return z}return""};
+const sentTr=t=>manTr(t)||STR[sKey(t)]||"";
+// 单词本里从文章来的例句：有粘贴的翻译就换成粘贴的（1900 等词表自己的例句不动）
+const bookMan=()=>{if(!S.arts.some(a=>a[MK+"Src"]==="manual"))return;let ch=false;
+  for(const[w,v]of Object.entries(S.book)){if(!inArt(w))continue;const set=(t,f)=>{const z=manTr(t,v.srcId);if(z&&v[f]!==z){v[f]=z;ch=true}};
+    if(v.sent&&!v.list&&!v.ja)set(v.sent,SK);const as=artSentOf(w,v);if(as)set(as.t,ASK)}
+  if(ch)save()};
 // 翻一句：先查存过的，没有再问谷歌（不行就用 MyMemory）
-const trSent=async t=>{const k=sKey(t);if(STR[k])return STR[k];if(STRbad.has(k))return "";
+const trSent=async t=>{const k=sKey(t),mz=manTr(k);if(mz)return mz;if(STR[k])return STR[k];if(STRbad.has(k))return "";
   for(const eng of ["google","mymemory"]){try{const z=(await ENG[eng].fn(k,STL)).trim();if(z){STR[k]=z;strSave();return z}}catch(e){}}
   STRbad.add(k);return ""};
 // 排队一句一句翻；翻好一句就把它填进画面
@@ -1216,7 +1246,7 @@ const stRun=async()=>{if(stBusy)return;stBusy=true;let changed=0;
   stBusy=false;if(changed)save()};
 // front=true：排到最前面先翻（单词本里屏幕上看得到的顺序）
 const stNeed=(list,front)=>{if(S.auto===false||navigator.onLine===false)return;
-  const add=[];list.forEach(t=>{t=sKey(t);if(t&&!STR[t]&&!STRbad.has(t)&&!add.includes(t))add.push(t)});
+  const add=[];list.forEach(t=>{t=sKey(t);if(t&&!STR[t]&&!STRbad.has(t)&&!add.includes(t)&&!manTr(t))add.push(t)});
   stQ=front?[...add,...stQ.filter(t=>!add.includes(t))]:[...stQ,...add.filter(t=>!stQ.includes(t))];stRun()};
 // 单词本里有例句、没有翻译的词（主要是从文章加的词）：有存过的翻译就直接用，没有的按单词本里显示的顺序去翻
 const bookSentTr=ls=>{let ch=false;const need=[];
@@ -1264,7 +1294,7 @@ const renderList=()=>{
     return `<div class="it${inb?" in":""}"><label class="pick" title="単語帳に入れる"><input type="checkbox" data-add="${esc(x.w)}" ${inb?"checked":""} aria-label="${esc(x.w)} を単語帳に入れる"></label>
     <div><span class="w" lang="en">${esc(x.w)}</span>${ipa(x.w)}${lvTag(x.w)}${x.count>1?`<span class="lv">${x.count} 回出現</span>`:""}
     <div class="mean">${esc(mean(x.w))}</div><div class="sent" lang="en">${sentHTML(st.t,st.raw)}</div>
-    <div class="sent zhs" lang="ja" data-st="${esc(sKey(st.t))}"${STR[sKey(st.t)]?"":" hidden"}>${esc(STR[sKey(st.t)]||"")}</div>
+    <div class="sent zhs" lang="ja" data-st="${esc(sKey(st.t))}"${sentTr(st.t)?"":" hidden"}>${esc(sentTr(st.t))}</div>
     <div class="acts"><button class="pill" data-known="${esc(x.w)}">知ってる（もう印を付けない）</button></div></div>${sayBtn(x.w)}</div>`}).join("");
   stNeed(ws.map(x=>sentOf(x.si,x.raw).t));
 };
@@ -1301,7 +1331,7 @@ const delImp=id=>{for(const[w,v]of Object.entries(S.book)){
     else delete S.book[w];
     if(as0&&S.book[w]&&!v.list){v.sent=as0.t;v.raw=as0.raw;delete v.sentZh;delete v.sentJa;if(az0)v[SK]=az0;["aSent","aRaw","asentZh","asentJa"].forEach(k=>delete v[k])}}
   setSrc("all");save();refresh();toast("このインポート分を削除しました")};
-const renderBook=()=>{
+const renderBook=()=>{bookMan();
   const every=Object.entries(S.book);
   $("nBook").textContent=every.length?`(${every.length})`:"";
   renderSrc(every);
