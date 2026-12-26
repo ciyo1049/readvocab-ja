@@ -1621,8 +1621,8 @@ const hlFind=(o0,terms)=>{const o=fold(o0);
   if(!R.length){const sub=new Set();T.forEach(t=>{if(t.length>=3)for(let i=0;i+2<=t.length;i++){const s=t.slice(i,i+2);if(![...s].some(c=>STOPC.has(c)))sub.add(s)}});R=find([...sub])}
   return R.sort((a,b)=>a[0]-b[0])};
 const hlPaint=(el,o0,R)=>{let h="",p=0;R.forEach(([s,e])=>{h+=esc(o0.slice(p,s))+`<mark class="zhl">${esc(o0.slice(s,e))}</mark>`;p=e});el.innerHTML=h+esc(o0.slice(p))};
-// 标出来的地方如果被下面的单词卡挡住了，就把页面往上移一点
-const hlScroll=el=>setTimeout(()=>{const m=el.querySelector("mark.zhl");const sh=$("sheet");if(!m||!sh.classList.contains("open"))return; // 等单词卡升上来以后再量
+// 标出来的地方如果被下面的单词卡挡住了，就把页面往上移一点。只在点单词的那一次做；之后重画页面（同步、转屏等）不再滚动，自己滑过了也不滚
+const hlScroll=(el,y)=>setTimeout(()=>{if(Math.abs(scrollY-y)>4)return;const m=el.querySelector("mark.zhl");const sh=$("sheet");if(!m||!sh.classList.contains("open"))return; // 等单词卡升上来以后再量
   const r=m.getBoundingClientRect(),top=sh.getBoundingClientRect().top;
   if(r.bottom>top-12)window.scrollBy({top:r.bottom-(top-24),behavior:"smooth"}); // 只移动需要的距离
   else if(r.top<70)window.scrollBy({top:r.top-90,behavior:"smooth"})},260);
@@ -1638,14 +1638,14 @@ const hlApply=async()=>{const H=HL;if(!H)return;
   for(const f of tries){const t=await f();if(HL!==H)return;const R=hlFind(o0,t);const sc=R.reduce((n,[s,e])=>Math.max(n,e-s),0);
     if(sc>bs){best=R;bs=sc}if(bs>=2)break}
   if(HL!==H)return;
-  if(best.length){zh.dataset.o=o0;hlPaint(zh,o0,best);hlScroll(zh);
+  if(best.length){zh.dataset.o=o0;hlPaint(zh,o0,best);if(H.y!=null){hlScroll(zh,H.y);H.y=null}
     HLtxt=`訳文では：${[...new Set(best.map(([s,e])=>o0.slice(s,e)))].map(t=>`<mark class="zhl">${esc(t)}</mark>`).join("　")}`}
   else HLtxt=`<span class="st" style="margin:0">訳文の中に対応する言葉が見つかりませんでした</span>`;
   hlShowTr()};
 // 点的是文章里的词，还是单词本／单词榜例句里的词
 const hlFrom=x=>{const pr=x.closest("#read .pr"),it=x.closest(".asent,.it"),zs=it&&[...it.querySelectorAll(".sent.zhs:not(.hide):not([hidden])")].find(e=>e.parentElement.closest(".asent,.it")===it);
-  if(pr)HL={pi:[...document.querySelectorAll("#read .pr")].indexOf(pr),w:x.dataset.w,ph:x.dataset.ph||null};
-  else if(zs)HL={el:zs,w:x.dataset.w,ph:null};
+  if(pr)HL={pi:[...document.querySelectorAll("#read .pr")].indexOf(pr),w:x.dataset.w,ph:x.dataset.ph||null,y:scrollY};
+  else if(zs)HL={el:zs,w:x.dataset.w,ph:null,y:scrollY};
   else{HL=null;hlClear();return}
   hlApply()};
 
@@ -1893,6 +1893,7 @@ const applyRemote=(col,k,data)=>{
   const rs=data&&!data.del?stable(data):null;const cur=localMap(col);const ls=k in cur?stable(toDoc(col,cur[k])):null;
   const m=mirror[col]||(mirror[col]={});const ms=k in m?m[k]:null;
   if(ls!==ms&&ls!==rs&&!(col==="settings"&&ms===null))return false; // 本机有还没上传的修改：保留本机的（第一次同步时以云端的设置为准）
+  if(ls===rs){if(rs===null)delete m[k];else m[k]=rs;return false} // 和本机一样：不用重画
   if(rs===null){delete m[k];
     if(col==="book")delete S.book[k];else if(col==="known")delete S.known[k];else if(col==="forced")delete S.forced[k];
     else if(col==="arts"){S.arts=S.arts.filter(a=>a.id!==k);if(S.cur===k){S.cur=null;A=null}}}
@@ -1903,14 +1904,14 @@ const applyRemote=(col,k,data)=>{
       if(S.cur===k&&(!A||A.text!==v.text))A=analyze(v.text)}}
   return true};
 const listen=()=>{unsubs.forEach(u=>u());unsubs=[];setSync("loading");const first=new Set();
-  const done=()=>{saveLocal();refresh();syncPush();if(first.size===COLS.length&&navigator.onLine!==false)setSync("ok")};
+  const done=chg=>{saveLocal();if(chg)refresh();syncPush();if(first.size===COLS.length&&navigator.onLine!==false)setSync("ok")};
   for(const col of COLS){
     if(col==="settings")unsubs.push(fdb.doc("users/"+who.uid+"/ja_settings/s").onSnapshot({includeMetadataChanges:true},snap=>{
-      if(!snap.metadata.hasPendingWrites&&snap.exists)applyRemote("settings","s",snap.data());
-      if(!snap.metadata.fromCache)first.add(col);done()},syncErr));
+      let chg=false;if(!snap.metadata.hasPendingWrites&&snap.exists)chg=applyRemote("settings","s",snap.data());
+      if(!snap.metadata.fromCache)first.add(col);done(chg)},syncErr));
     else unsubs.push(fdb.collection("users/"+who.uid+"/ja_"+col).onSnapshot({includeMetadataChanges:true},snap=>{
-      snap.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;applyRemote(col,ch.doc.id,ch.type==="removed"?null:ch.doc.data())});
-      if(!snap.metadata.fromCache)first.add(col);done()},syncErr))}};
+      let chg=false;snap.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;if(applyRemote(col,ch.doc.id,ch.type==="removed"?null:ch.doc.data()))chg=true});
+      if(!snap.metadata.fromCache)first.add(col);done(chg)},syncErr))}};
 const switchUser=u=>{const nw=u?{uid:u.uid,email:u.email||""}:null;
   if((nw&&nw.uid)!==(who&&who.uid)){who=nw;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(e){}
     KEY=keyOf(who&&who.uid);S=Object.assign(blank(),readLS(KEY,{}));mirror=readLS(KEY+":m",{});syncSt="";loadPK();
@@ -1968,7 +1969,7 @@ const initSync=async()=>{if(!CFG||fb||initing)return;initing=true;renderAcct();
 if(!DM.size){document.querySelector("main").innerHTML='<div class="empty">辞書を準備できませんでした。初めて開くときはネット接続が必要です。つながったらページを再読み込みしてください。</div>'}
 else{const a=S.arts.find(a=>a.id===S.cur);if(a){$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text)}refresh();autoTr();if(!S.level)toast("はじめに「設定」で英語のレベルを選んでください")}
 renderAcct();initSync();
-let rzT;addEventListener("resize",()=>{if(!S.lay&&A){clearTimeout(rzT);rzT=setTimeout(renderRead,200)}});
+let rzT,rzW=innerWidth;addEventListener("resize",()=>{if(innerWidth===rzW)return;rzW=innerWidth;if(!S.lay&&A){clearTimeout(rzT);rzT=setTimeout(renderRead,200)}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
