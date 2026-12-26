@@ -884,7 +884,9 @@ const newWords=()=>A?[...A.words.values()].filter(x=>isNew(x.w)&&!(S.book[x.w]&&
 const syn=window.speechSynthesis;let voices=[];
 const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoiceschanged=lv}
 const LANGS={en:"en-US",zh:"zh-CN",ja:"ja-JP"};const voiceFor=l=>{const p=l==="en"?/^en[-_]US/i:l==="ja"?/^ja/i:/^zh[-_](CN|Hans)/i,q=l==="en"?/^en/i:l==="ja"?/^ja/i:/^zh/i;return voices.find(v=>p.test(v.lang))||voices.find(v=>q.test(v.lang))};
-const speak=(text,lang,btn)=>{if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR){arHold();if(tab==="book")arAuto()}try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+// 熟語の見出し（go out (for ～)）を読むときは ～ と [ ] を飛ばす
+const headSay=t=>S.book[t]?t.replace(/\[[^\]]*\]/g," ").replace(/[()]/g,"").replace(/[～…]/g," ").replace(/\s+/g," ").trim()||t:t;
+const speak=(text,lang,btn)=>{if(lang==="en")text=headSay(text);if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR){arHold();if(tab==="book")arAuto()}try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
   const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang]||"zh-CN";const v=voiceFor(lang);if(v)u.voice=v;u.rate=S.rate||1;
   if(btn){u.onstart=()=>btn.classList.add("playing");u.onend=u.onerror=()=>btn.classList.remove("playing")}syn.speak(u)}catch(e){toast("読み上げに失敗しました")}};
 const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -1451,7 +1453,7 @@ const arMedia=w=>{try{const ms=navigator.mediaSession;if(!ms)return;ms.metadata=
   ms.setActionHandler("play",()=>arResume());ms.setActionHandler("pause",()=>arPause());
   ms.setActionHandler("nexttrack",()=>{if(AR&&AR.i+1<AR.ws.length)arFrom(AR.ws[AR.i+1])});ms.setActionHandler("previoustrack",()=>{if(AR&&AR.i>0)arFrom(AR.ws[AR.i-1])})}catch(e){}};
 // 读一句：锁屏模式放网络音频，否则用手机语音
-const arSay=async(t,l,slowStep,R,slow)=>{t=String(t||"").trim();if(!t)return;
+const arSay=async(t,l,slowStep,R,slow)=>{t=String(t||"").trim();if(l==="en")t=headSay(t);if(!t)return;
   if(!arLock)return say1(t,l,slowStep?slow:R);
   const k=slowStep?({0.6:1,0.45:.85,0.3:.7}[arSlow]||.85):R;return laPlay(ttsUrl(t,l,slowStep),k)};
 const arGap=ms=>arLock?laPlay(silence(ms),1):sleep(ms);
@@ -1509,7 +1511,7 @@ loadPK();
 const pkCount=()=>{$("pkN").textContent=`${PK.size} 語を選択中`};
 const bookOrder=()=>Object.entries(S.book).sort((a,b)=>b[1].added-a[1].added).map(([w])=>w);
 const cleanMean=w=>String(mean(w)).replace(/\\[rn]|[\r\n]+/g,"；").replace(/；+/g,"；").replace(/^；|；$/g,"");
-const pronUrl=w=>`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(w)}&type=2`;
+const pronUrl=w=>`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(headSay(w))}&type=2`;
 const pkRows=()=>bookOrder().filter(w=>PK.has(w)).map(w=>{const r=DM.get(w)||[],b=S.book[w]||{};return{w,ipa:b.ipa||(r[1]?`/${r[1]}/`:""),mean:[cleanMean(w),noteOf(b).replace(/\n/g," / ")].filter(Boolean).join("　"),sent:(S.book[w]||{}).sent||""}});
 const renderTbl=()=>{const rs=pkRows();$("tbl").hidden=false;
   $("tbl").innerHTML=rs.length?`<table><thead><tr><th>単語</th><th>発音</th><th>発音記号</th><th>意味</th><th>例文</th></tr></thead><tbody>${rs.map(x=>`<tr><td class="tw" lang="en">${esc(x.w)}</td><td>${sayBtn(x.w)}</td><td class="ipa">${esc(x.ipa)}</td><td>${esc(x.mean)}</td><td lang="en">${esc(x.sent)}</td></tr>`).join("")}</tbody></table>
