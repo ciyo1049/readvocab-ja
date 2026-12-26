@@ -900,6 +900,8 @@ const gMean=async w=>{try{const j=await getJSON("https://translate.googleapis.co
   let s=(j&&j[1]||[]).slice(0,3).map(d=>{const p=GPOS[d[0]]||"";return(p?`〔${p}〕`:"")+(d[1]||[]).slice(0,4).join("，")}).filter(Boolean).join("；");
   if(!s&&j&&j[0])s=j[0].map(x=>x&&x[0]||"").join("");if(!s)return;GJ[w]=s;try{localStorage.setItem("readvocab-ja:gmean",JSON.stringify(GJ))}catch(e){}
   clearTimeout(gmT);gmT=setTimeout(()=>{renderList();renderBook();if(selW)openSheet(selW,true)},300)}catch(e){GQ.delete(w)}};
+// 注記（派生語・反意語・過去形など）は意味の下に 1 件 1 行で表示し、読み上げない
+const noteOf=v=>(v&&v.ja&&v.jaNote)||"";
 const mean=w=>{const b=S.book[w];if(b&&b.ja)return b.ja;if(b&&b.zh)return b.zh;const r=DM.get(w);if(!r)return"";if(r[2])return r[2];if(GJ[w])return GJ[w];
   if(!GQ.has(w)&&navigator.onLine!==false){GQ.add(w);setTimeout(()=>gMean(w),0)}return""};
 
@@ -1508,7 +1510,7 @@ const pkCount=()=>{$("pkN").textContent=`${PK.size} 語を選択中`};
 const bookOrder=()=>Object.entries(S.book).sort((a,b)=>b[1].added-a[1].added).map(([w])=>w);
 const cleanMean=w=>String(mean(w)).replace(/\\[rn]|[\r\n]+/g,"；").replace(/；+/g,"；").replace(/^；|；$/g,"");
 const pronUrl=w=>`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(w)}&type=2`;
-const pkRows=()=>bookOrder().filter(w=>PK.has(w)).map(w=>{const r=DM.get(w)||[],b=S.book[w]||{};return{w,ipa:b.ipa||(r[1]?`/${r[1]}/`:""),mean:cleanMean(w),sent:(S.book[w]||{}).sent||""}});
+const pkRows=()=>bookOrder().filter(w=>PK.has(w)).map(w=>{const r=DM.get(w)||[],b=S.book[w]||{};return{w,ipa:b.ipa||(r[1]?`/${r[1]}/`:""),mean:[cleanMean(w),noteOf(b).replace(/\n/g," / ")].filter(Boolean).join("　"),sent:(S.book[w]||{}).sent||""}});
 const renderTbl=()=>{const rs=pkRows();$("tbl").hidden=false;
   $("tbl").innerHTML=rs.length?`<table><thead><tr><th>単語</th><th>発音</th><th>発音記号</th><th>意味</th><th>例文</th></tr></thead><tbody>${rs.map(x=>`<tr><td class="tw" lang="en">${esc(x.w)}</td><td>${sayBtn(x.w)}</td><td class="ipa">${esc(x.ipa)}</td><td>${esc(x.mean)}</td><td lang="en">${esc(x.sent)}</td></tr>`).join("")}</tbody></table>
   <div class="tb"><button class="b1" id="xlsx2">Excel に書き出す</button><button class="b2" id="tsv">表をコピー</button></div>`
@@ -1660,7 +1662,7 @@ const drawRev=()=>{
   el.innerHTML=`<p class="st" style="text-align:center">${RQ.i+1} / ${RQ.ws.length} 語目 · 意味を考えてから「答えを見る」を押してください</p>
   <div class="cardq"><div class="w" lang="en">${esc(w)}</div><div>${ipa(w)}</div><div style="display:flex;justify-content:center;margin:10px 0">${sayBtn(w)}</div>
   ${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}
-  <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
+  <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&noteOf(v)?`<div class="jnote" lang="ja">${esc(noteOf(v))}</div>`:""}${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
   <div class="btns">${RQ.show?`<button class="b1" id="rOk">覚えた</button><button class="b2" id="rNo">まだ覚えていない</button>`:`<button class="b1" id="rShow">答えを見る</button>`}<button class="b2" id="endRev">終わる</button></div></div>`;
   if(!RQ.show)speak(w,"en");
 };
