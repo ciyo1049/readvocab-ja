@@ -902,6 +902,8 @@ const gMean=async w=>{try{const j=await getJSON("https://translate.googleapis.co
   let s=(j&&j[1]||[]).slice(0,3).map(d=>{const p=GPOS[d[0]]||"";return(p?`〔${p}〕`:"")+(d[1]||[]).slice(0,4).join("，")}).filter(Boolean).join("；");
   if(!s&&j&&j[0])s=j[0].map(x=>x&&x[0]||"").join("");if(!s)return;GJ[w]=s;try{localStorage.setItem("readvocab-ja:gmean",JSON.stringify(GJ))}catch(e){}
   clearTimeout(gmT);gmT=setTimeout(()=>{renderList();renderBook();if(selW)openSheet(selW,true)},300)}catch(e){GQ.delete(w)}};
+// 派生語のアクセント記号（creátion）は検索のとき無視する
+const foldAcc=s=>String(s||"").normalize("NFD").replace(/[\u0300\u0301]/g,"").normalize("NFC");
 // 注記（派生語・反意語・過去形など）は意味の下に 1 件 1 行で表示し、読み上げない
 const noteOf=v=>(v&&v.ja&&v.jaNote)||"";
 const mean=w=>{const b=S.book[w];if(b&&b.ja)return b.ja;if(b&&b.zh)return b.zh;const r=DM.get(w);if(!r)return"";if(r[2])return r[2];if(GJ[w])return GJ[w];
@@ -1353,7 +1355,7 @@ const renderBook=()=>{bookMan();
   let ls=all.filter(([,v])=>(filt==="all"||(filt==="done"?v.ms:!v.ms))).sort((a,b)=>b[1].added-a[1].added);
   // 检索：英文看单词和例句，中文看释义和例句翻译
   const q=bQ.trim().toLowerCase();
-  if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,v.jaNote,v.aSent,v[ASK]].some(t=>t&&String(t).toLowerCase().includes(q)))
+  if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,foldAcc(v.jaNote),foldAcc(w),v.aSent,v[ASK]].some(t=>t&&String(t).toLowerCase().includes(q)))
     .sort((a,b)=>(b[0].toLowerCase().startsWith(q)?2:b[0].toLowerCase().includes(q)?1:0)-(a[0].toLowerCase().startsWith(q)?2:a[0].toLowerCase().includes(q)?1:0));
   $("bqX").hidden=!q;$("bqN").textContent=q?`${ls.length} 件見つかりました`:"";
   const pn=PK.size;[...PK].forEach(w=>{if(!S.book[w])PK.delete(w)});if(PK.size!==pn)savePK();pkCount();if(showTbl)renderTbl();
