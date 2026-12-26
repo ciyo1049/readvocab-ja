@@ -1911,30 +1911,38 @@ const switchUser=u=>{const nw=u?{uid:u.uid,email:u.email||""}:null;
     const a=S.arts.find(a=>a.id===S.cur);A=a?analyze(a.text):null;$("txt").value=a?a.text:"";$("zhTxt").value=manualTr(a);selW=null;closeSheet();refresh()}
   else if(nw){who=nw;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(e){}}
   unsubs.forEach(x=>x());unsubs=[];if(who&&fdb)listen();renderAcct()};
-const AERR={"auth/invalid-email":"メールアドレスの形式が正しくありません","auth/missing-password":"パスワードを入力してください","auth/weak-password":"パスワードが短すぎます（6文字以上）","auth/email-already-in-use":"このメールアドレスは登録済みです。そのままログインしてください",
-  "auth/invalid-credential":"メールアドレスかパスワードが違います","auth/invalid-login-credentials":"メールアドレスかパスワードが違います","auth/wrong-password":"メールアドレスかパスワードが違います","auth/user-not-found":"このメールアドレスはまだ登録されていません","auth/too-many-requests":"試した回数が多すぎます。しばらくしてからもう一度試してください",
-  "auth/network-request-failed":"ネットにつながりません。接続を確認してもう一度試してください","auth/missing-email":"メールアドレスを入力してください"};
+const AERR={"auth/invalid-email":"メールアドレスの形式が正しくありません","auth/missing-password":"パスワードを入力してください","auth/weak-password":"パスワードが短すぎます（6文字以上）","auth/email-already-in-use":"このユーザー名（メールアドレス）はすでに使われています。自分のものならログイン、違うなら別の名前にしてください","app/name":"ユーザー名は半角の英字と数字で2〜30文字にしてください（途中に . _ - も使えます）",
+  "auth/invalid-credential":"ユーザー名（メールアドレス）かパスワードが違います","auth/invalid-login-credentials":"ユーザー名（メールアドレス）かパスワードが違います","auth/wrong-password":"ユーザー名（メールアドレス）かパスワードが違います","auth/user-not-found":"このユーザー名（メールアドレス）はまだ登録されていません","auth/too-many-requests":"試した回数が多すぎます。しばらくしてからもう一度試してください",
+  "auth/network-request-failed":"ネットにつながりません。接続を確認してもう一度試してください","auth/missing-email":"ユーザー名かメールアドレスを入力してください"};
+// 用户名登录：账号服务只认邮箱格式，所以在后面补上本站的地址（没有这个信箱，只当名字用）。带 @ 的照旧当邮箱
+const UDOM="@ciyo1049.github.io";
+const mailOf=s=>{s=String(s||"").normalize("NFKC").trim();if(!s)throw{code:"auth/missing-email"};if(s.includes("@"))return s;
+  s=s.toLowerCase();if(s.length<2||s.length>30||!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(s))throw{code:"app/name"};return s+UDOM};
+const isName=m=>String(m||"").endsWith(UDOM),nameOf=m=>isName(m)?m.slice(0,-UDOM.length):m;
 const aerr=e=>AERR[e&&e.code]||("エラー："+((e&&e.code)||e));
 const guestHas=()=>{const g=readLS(keyOf(null),null);return g&&(Object.keys(g.book||{}).length||Object.keys(g.known||{}).length||(g.arts||[]).length)?g:null};
 const renderAcct=()=>{
   $("acctBox").hidden=!CFG;$("acctBtn").hidden=!CFG;if(!CFG)return;
   $("acctBtn").textContent=who?"👤 "+(who.email||"ログイン中").split("@")[0]:"ログイン";
   if(!who){$("acct").innerHTML=`<p class="st">ログインすると、単語帳が自動でアップロードされます。別のスマホやパソコンでも、同じアカウントでログインすれば見られます。家族はそれぞれ自分のアカウントを使えば、データが混ざりません。ログインしなくても使えます（その場合、データはこの端末にだけ保存されます）。中国語版と同じアカウントが使えますが、単語帳は別々に保存されます。</p>
-    <form class="form" id="authForm" autocomplete="on"><input type="email" id="aEmail" placeholder="メールアドレス" autocomplete="email" required><input type="password" id="aPw" placeholder="パスワード（6文字以上）" autocomplete="current-password">
+    <form class="form" id="authForm" autocomplete="on"><input type="text" id="aEmail" placeholder="ユーザー名（例：1900）かメールアドレス" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required><input type="password" id="aPw" placeholder="パスワード（6文字以上）" autocomplete="current-password">
     <div class="btns" style="margin:0"><button class="b1" type="submit">ログイン</button><button class="b2" type="button" id="aUp">新規登録</button><button class="b2" type="button" id="aReset">パスワードを忘れた</button></div>
-    <div class="err" id="aErr" role="alert"></div></form>${fb?"":`<p class="sync">${navigator.onLine===false?"今はネットにつながっていません。つながるとログインできます。":"アカウントサービスに接続中…"}</p>`}`;return}
+    <div class="err" id="aErr" role="alert"></div><p class="st">新規登録は、好きなユーザー名だけでできます（メール不要）。ユーザー名のアカウントはパスワードを忘れると元に戻せないので、必ず控えておいてください。</p></form>${fb?"":`<p class="sync">${navigator.onLine===false?"今はネットにつながっていません。つながるとログインできます。":"アカウントサービスに接続中…"}</p>`}`;return}
   const g=guestHas(),gm=readLS(KEY+":gm",false);
-  $("acct").innerHTML=`<p>ログイン中：<b>${esc(who.email)}</b></p><p class="sync" id="syncSt"></p>
+  $("acct").innerHTML=`<p>ログイン中：<b>${esc(nameOf(who.email))}</b></p><p class="sync" id="syncSt"></p>
     ${g&&!gm?`<p class="st">この端末に、ログイン前に保存した単語があります。あなたのものなら、このアカウントにまとめられます。</p><div class="btns"><button class="b1" id="aMerge">この端末のデータをアカウントにまとめる</button><button class="b2" id="aNoMerge">まとめない</button></div>`:""}
     <div class="btns"><button class="b2" id="aOut">ログアウト</button></div>
     <p class="st">ログアウトしても、このアカウントのデータはクラウドに残り、次にログインすると自動でダウンロードされます。</p>`;
   setSync(syncSt||(fb?"loading":"offline"))};
 document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;e.preventDefault();if(!auth){$("aErr").textContent="アカウントサービスにまだ接続できていません。少ししてからもう一度試してください";return}
-  try{$("aErr").textContent="ログイン中…";await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value);toast("ログインしました")}catch(x){$("aErr").textContent=aerr(x)}});
+  try{$("aErr").textContent="ログイン中…";await auth.signInWithEmailAndPassword(mailOf($("aEmail").value),$("aPw").value);toast("ログインしました")}catch(x){$("aErr").textContent=aerr(x)}});
 document.addEventListener("click",async e=>{const id=e.target.id;
   if(id==="acctBtn"){showTab("set");return}
-  if(id==="aUp"){if(!auth)return;try{$("aErr").textContent="登録中…";await auth.createUserWithEmailAndPassword($("aEmail").value.trim(),$("aPw").value);toast("登録してログインしました")}catch(x){$("aErr").textContent=aerr(x)}}
+  if(id==="aUp"){if(!auth)return;try{const em=mailOf($("aEmail").value),pw=$("aPw").value;if(!pw)throw{code:"auth/missing-password"};if(pw.length<6)throw{code:"auth/weak-password"};
+    if(isName(em)&&!confirm(`「${nameOf(em)}」で新規登録しますか？\n\nメールがないので、パスワードを忘れると元に戻せません。先にパスワードを控えてください。`))return;
+    $("aErr").textContent="登録中…";await auth.createUserWithEmailAndPassword(em,pw);toast("登録してログインしました")}catch(x){$("aErr").textContent=aerr(x)}}
   if(id==="aReset"){if(!auth)return;const em=$("aEmail").value.trim();if(!em){$("aErr").textContent="先に上でメールアドレスを入力してください";return}
+    if(!em.includes("@")||isName(em)){$("aErr").textContent="ユーザー名のアカウントはメールがないため、パスワードを再設定できません";return}
     try{await auth.sendPasswordResetEmail(em);$("aErr").textContent="パスワード再設定のメールを送りました（迷惑メールフォルダーも見てください）"}catch(x){$("aErr").textContent=aerr(x)}}
   if(id==="aOut"){if(auth)await auth.signOut().catch(()=>{});else switchUser(null);toast("ログアウトしました")}
   if(id==="aMerge"){const g=guestHas();if(g)mergeData(g);try{localStorage.setItem(KEY+":gm","true")}catch(x){}renderAcct();toast("このアカウントにまとめました")}
