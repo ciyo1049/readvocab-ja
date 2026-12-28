@@ -166,6 +166,8 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 .tyH{margin:0 0 10px;font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.tyH[hidden]{display:none}.tyH .glink{font-size:13px}
 .tip.hide{color:transparent;background:var(--line);border-color:var(--line);cursor:pointer}
 @media(max-width:480px){.tabs button{padding-left:6px!important;padding-right:6px!important;font-size:14px!important}.tabs button .n{font-size:11px}}
+@media(max-width:480px){.row1 h1{font-size:15px;white-space:nowrap}}
+@media(max-width:480px){.row1 .lvbtn{padding:0 10px;font-size:13px}.hbtns{flex-wrap:nowrap}#acctBtn{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#swBtn{white-space:nowrap}}
 #tab-type{position:relative}
 #tyIn{position:absolute;left:0;top:120px;width:100%;height:40px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;caret-color:transparent}
 .tyc{max-width:760px;margin:10px auto;padding:22px 20px;border:2px solid var(--line);border-radius:18px}
@@ -205,7 +207,7 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 </head>
 <body>
 <header class="top">
-  <div class="row1"><h1>読んで覚える英単語</h1><div class="hbtns"><button class="lvbtn" id="acctBtn" hidden>未ログイン</button><button class="lvbtn" id="lvbtn">レベル：—</button></div></div>
+  <div class="row1"><h1>読んで覚える英単語</h1><div class="hbtns"><button class="lvbtn" id="acctBtn" hidden>未ログイン</button><button class="lvbtn" id="swBtn" aria-label="中国語版に切り替える">⇄ 中文版</button><button id="lvbtn" hidden></button></div></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="read" aria-selected="true">文章</button>
     <button role="tab" data-tab="list" aria-selected="false">単語リスト <span class="n" id="nList"></span></button>
@@ -1984,7 +1986,7 @@ document.addEventListener("click",e=>{
   if((x=g("#shx")))return closeSheet();
   if((x=g("[data-add2]")))return addBook(x.dataset.add2,!inArt(x.dataset.add2));
   if((x=g("[data-known]")))return setKnown(x.dataset.known);
-  if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=1;delete S.known[x.dataset.forced];save();refresh();return}
+  if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=Date.now();delete S.known[x.dataset.forced];save();refresh();return}
   if((x=g("[data-unknown]"))){delete S.known[x.dataset.unknown];save();refresh();return}
   if((x=g("[data-ms]")))return setMs(x.dataset.ms,!S.book[x.dataset.ms].ms);
   if((x=g("[data-greset]")))return grpReset(x);
@@ -2172,10 +2174,46 @@ const setSync=st=>{const was=syncSt;syncSt=st;if(st!==was)renderHist();const el=
 let pushT=null;
 syncPush=()=>{if(!fdb||!who||!auth||!auth.currentUser)return;clearTimeout(pushT);pushT=setTimeout(doPush,400)};
 const syncErr=e=>{console.warn(e);setSync("error")};
-const doPush=()=>{let n=0;const now=Date.now();
+/* ---------- 和另一个语言版本同步学习进度 ----------
+   只读对方的单词本，把「进度」抄到自己这边，不写对方的数据。
+   进度＝ms 已记住, mt 时间, ty 打字记成绩, hot 变亮, bm 书签；v.pt＝进度最后改变的时间，新的为准。
+   v.p0＝1：升级前就有的进度（时间不准），两边都是这种时合并，不互相覆盖 */
+const OPRE="",OKEY=uid=>"readvocab-v1"+(uid?":"+uid:""),PF=["ms","mt","ty","hot","bm"],XD=864e5;
+const psig=v=>v.ms||v.ty||v.hot||(v.bm&&Object.keys(v.bm).length)?stable({m:!!v.ms,t:v.ty||0,h:!!v.hot,b:v.bm||{}}):"";
+let XS=null;const xs=()=>{if(!XS||XS.key!==KEY)XS={key:KEY,ps:readLS(KEY+":ps",null),pend:readLS(KEY+":xp",{}),tomb:readLS(KEY+":xk",{}),t:readLS(KEY+":xt",{full:0,n:0}),un:[]};return XS};
+const xsave=()=>{const X=xs();try{localStorage.setItem(KEY+":ps",JSON.stringify(X.ps));localStorage.setItem(KEY+":xp",JSON.stringify(X.pend));localStorage.setItem(KEY+":xk",JSON.stringify(X.tomb));localStorage.setItem(KEY+":xt",JSON.stringify(X.t))}catch(e){}};
+// 上传前：进度变了的词记下时间
+const xstamp=()=>{const X=xs(),seed=!X.ps;let ch=seed;if(seed)X.ps={};
+  for(const[k,v]of Object.entries(S.book)){const s=psig(v);if(X.pend[k]){const p=X.pend[k];delete X.pend[k];ch=true;if(xapply(k,p))continue}
+    if((X.ps[k]||"")===s)continue;ch=true;if(s)X.ps[k]=s;else delete X.ps[k];
+    if(seed){if(!v.pt){v.pt=Math.max(v.mt||0,(v.ty&&v.ty.t)||0,...Object.values(v.bm||{}),1);v.p0=1}}else{v.pt=Date.now();delete v.p0}}
+  for(const k of Object.keys(X.ps))if(!S.book[k]){delete X.ps[k];ch=true}
+  if(ch)xsave()};
+const xapply=(k,d)=>{if(!d||!d.pt||d.del)return false;const X=xs(),v=S.book[k];
+  if(!v){const p={pt:d.pt};PF.forEach(f=>{if(d[f])p[f]=d[f]});if(d.p0)p.p0=1;if(!X.pend[k]||X.pend[k].pt<d.pt)X.pend[k]=p;return false} // 这边还没有这个词：先记着，以后导入时用
+  const same=psig(v)===psig(d);if(v.p0&&d.p0&&!same){ // 两边都是升级前的进度：合并
+    if(d.ms){if(!v.ms||(d.mt||0)>(v.mt||0)){if(d.mt)v.mt=d.mt}v.ms=true}if(d.ty&&(!v.ty||d.ty.t>v.ty.t))v.ty=d.ty;if(d.hot)v.hot=1;if(d.bm){v.bm=Object.assign({},v.bm);for(const[a,t]of Object.entries(d.bm))if(!(v.bm[a]>=t))v.bm[a]=t}
+    v.pt=Math.max(v.pt,d.pt)+1;delete v.p0;X.ps[k]=psig(v);return true}
+  if((v.pt||0)>=d.pt)return false;
+  PF.forEach(f=>{if(d[f])v[f]=d[f];else if(f==="ms")v.ms=false;else delete v[f]});v.pt=d.pt;if(d.p0)v.p0=1;else delete v.p0;const s=psig(v);if(s)X.ps[k]=s;else delete X.ps[k];return true};
+const xknown=(col,k,d)=>{const X=xs(),o=col==="known"?"forced":"known",ts=x=>x>1?x:0,t=d.del?(d.dt||d.up||0):ts(d.v),me=Math.max(ts(S.known[k]),ts(S.forced[k]),X.tomb[k]||0);
+  if(d.del){if(!(k in S[col])||t<=ts(S[col][k]))return false;delete S[col][k];X.tomb[k]=t;return true}
+  if(k in S[col]||(t?t<=me:k in S[o]||X.tomb[k]))return false;S[col][k]=d.v;delete S[o][k];return true};
+const xlisten=()=>{xstamp();const X=xs();X.un.forEach(u=>u());X.un=[];if(!fdb||!who)return;const full=X.t.n<4||Date.now()-X.t.full>7*XD,since=full?0:Date.now()-14*XD,key=KEY; // 平时只读最近改过的，每周全部核对一次
+  let told=0;for(const col of["book","known","forced"])try{X.un.push(fdb.collection("users/"+who.uid+"/"+OPRE+col).where(col==="book"?"pt":"up",">",since).onSnapshot(snap=>{if(KEY!==key)return;let n=0;
+    snap.docChanges().forEach(ch=>{if(ch.type==="removed")return;const d=ch.doc.data();if(col==="book"?xapply(ch.doc.id,d):xknown(col,ch.doc.id,d))n++});
+    if(col==="book"&&full&&!snap.metadata.fromCache&&snap.size&&!told){told=1;X.t={full:Date.now(),n:X.t.n+1}}
+    xsave();if(n){save();refresh();if(tab==="type"&&!TQ)drawTy();if(n>=1&&col==="book")toast(`中国語版の学習の記録を反映しました（${n}語）`,2500)}},e=>console.warn("other version",e)))}catch(e){console.warn(e)}};
+// 切换到另一个版本：先传完，再带上现在的标签和选择
+const goOther=async()=>{if(!who&&CFG&&!confirm("ログインしていないので、学習の記録は中国語版と同期されません。\n（どちらの版でも、同じアカウントでログインすると同期されます）\n\nこのまま切り替えますか？"))return;
+  if(who&&auth&&auth.currentUser&&navigator.onLine!==false){toast("学習の記録を保存しています…",3000);clearTimeout(pushT);doPush();try{await Promise.race([fdb.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
+  const o=OKEY(who&&who.uid);for(const s of[":bsrc",":brng",":bs",":tysrc",":tyn",":tym"])try{const v=localStorage.getItem(KEY+s);if(v!==null)localStorage.setItem(o+s,v)}catch(e){}
+  location.href="../readvocab/#tab="+tab+"&f="+filt};
+$("swBtn").onclick=goOther;
+const doPush=()=>{xstamp();let n=0;const now=Date.now();
   for(const col of COLS){const cur=localMap(col),m=mirror[col]||(mirror[col]={});
     for(const k of Object.keys(cur)){const d=toDoc(col,cur[k]),st=stable(d);if(m[k]!==st){m[k]=st;n++;refOf(col,k).set(Object.assign(d,{up:now})).catch(syncErr)}}
-    if(col!=="settings")for(const k of Object.keys(m))if(!(k in cur)){delete m[k];n++;refOf(col,k).set({del:true,up:now}).catch(syncErr)}}
+    if(col!=="settings")for(const k of Object.keys(m))if(!(k in cur)){delete m[k];n++;const dt=(xs().tomb[k]||now);if(col==="known"||col==="forced"){xs().tomb[k]=dt;xsave()}refOf(col,k).set({del:true,up:now,dt}).catch(syncErr)}}
   if(n){saveLocal();if(navigator.onLine===false)setSync("offline")}};
 const applyRemote=(col,k,data)=>{
   const rs=data&&!data.del?stable(data):null;const cur=localMap(col);const ls=k in cur?stable(toDoc(col,cur[k])):null;
@@ -2183,16 +2221,16 @@ const applyRemote=(col,k,data)=>{
   if(ls!==ms&&ls!==rs&&!(col==="settings"&&ms===null))return false; // 本机有还没上传的修改：保留本机的（第一次同步时以云端的设置为准）
   if(ls===rs){if(rs===null)delete m[k];else m[k]=rs;return false} // 和本机一样：不用重画
   if(rs===null){delete m[k];
-    if(col==="book")delete S.book[k];else if(col==="known")delete S.known[k];else if(col==="forced")delete S.forced[k];
+    if(col==="book"){delete S.book[k];if(xs().ps)delete xs().ps[k]}else if(col==="known")delete S.known[k];else if(col==="forced")delete S.forced[k];
     else if(col==="arts"){S.arts=S.arts.filter(a=>a.id!==k);if(S.cur===k){S.cur=null;A=null}}}
   else{m[k]=rs;const v=Object.assign({},data);delete v.up;delete v.del;
-    if(col==="book")S.book[k]=v;else if(col==="known")S.known[k]=v.v;else if(col==="forced")S.forced[k]=v.v;
+    if(col==="book"){S.book[k]=v;const X=xs();if(X.ps){const s=psig(v);if(s)X.ps[k]=s;else delete X.ps[k]}}else if(col==="known")S.known[k]=v.v;else if(col==="forced")S.forced[k]=v.v;
     else if(col==="settings"){for(const f of["level","rate","lay","auto","tl"])if(f in v)S[f]=v[f]}
     else if(col==="arts"){const i=S.arts.findIndex(a=>a.id===k);if(i<0)S.arts.push(v);else S.arts[i]=v;S.arts.sort((a,b)=>b.at-a.at);
       if(S.cur===k&&(!A||A.text!==v.text))A=analyze(v.text)}}
   return true};
-const listen=()=>{unsubs.forEach(u=>u());unsubs=[];setSync("loading");const first=new Set();
-  const done=chg=>{saveLocal();if(chg)refresh();syncPush();if(first.size===COLS.length&&navigator.onLine!==false)setSync("ok")};
+const listen=()=>{unsubs.forEach(u=>u());unsubs=[];setSync("loading");const first=new Set();let xon=false;xs().un.forEach(u=>u());xs().un=[];
+  const done=chg=>{saveLocal();if(chg)refresh();syncPush();if(first.size===COLS.length&&!xon){xon=true;xsave();xlisten()}if(first.size===COLS.length&&navigator.onLine!==false)setSync("ok")};
   for(const col of COLS){
     if(col==="settings")unsubs.push(fdb.doc("users/"+who.uid+"/ja_settings/s").onSnapshot({includeMetadataChanges:true},snap=>{
       let chg=false;if(!snap.metadata.hasPendingWrites&&snap.exists)chg=applyRemote("settings","s",snap.data());
@@ -2205,7 +2243,7 @@ const switchUser=u=>{const nw=u?{uid:u.uid,email:u.email||""}:null;
     KEY=keyOf(who&&who.uid);S=Object.assign(blank(),readLS(KEY,{}));mirror=readLS(KEY+":m",{});syncSt="";loadPK();
     const a=S.arts.find(a=>a.id===S.cur);A=a?analyze(a.text):null;$("txt").value=a?a.text:"";$("zhTxt").value=manualTr(a);selW=null;closeSheet();refresh()}
   else if(nw){who=nw;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(e){}}
-  unsubs.forEach(x=>x());unsubs=[];if(who&&fdb)listen();renderAcct()};
+  unsubs.forEach(x=>x());unsubs=[];if(XS){XS.un.forEach(u=>u());XS.un=[]}if(who&&fdb)listen();renderAcct()};
 const AERR={"auth/invalid-email":"メールアドレスの形式が正しくありません","auth/missing-password":"パスワードを入力してください","auth/weak-password":"パスワードが短すぎます（6文字以上）","auth/email-already-in-use":"このユーザー名（メールアドレス）はすでに使われています。自分のものならログイン、違うなら別の名前にしてください","app/name":"ユーザー名は半角の英字と数字で2〜30文字にしてください（途中に . _ - も使えます）",
   "auth/invalid-credential":"ユーザー名（メールアドレス）かパスワードが違います","auth/invalid-login-credentials":"ユーザー名（メールアドレス）かパスワードが違います","auth/wrong-password":"ユーザー名（メールアドレス）かパスワードが違います","auth/user-not-found":"このユーザー名（メールアドレス）はまだ登録されていません","auth/too-many-requests":"試した回数が多すぎます。しばらくしてからもう一度試してください",
   "auth/network-request-failed":"ネットにつながりません。接続を確認してもう一度試してください","auth/missing-email":"ユーザー名かメールアドレスを入力してください"};
@@ -2219,7 +2257,7 @@ const guestHas=()=>{const g=readLS(keyOf(null),null);return g&&(Object.keys(g.bo
 const renderAcct=()=>{
   $("acctBox").hidden=!CFG;$("acctBtn").hidden=!CFG;if(!CFG)return;
   $("acctBtn").textContent=who?"👤 "+(who.email||"ログイン中").split("@")[0]:"ログイン";
-  if(!who){$("acct").innerHTML=`<p class="st">ログインすると、単語帳が自動でアップロードされます。別のスマホやパソコンでも、同じアカウントでログインすれば見られます。家族はそれぞれ自分のアカウントを使えば、データが混ざりません。ログインしなくても使えます（その場合、データはこの端末にだけ保存されます）。中国語版と同じアカウントが使えますが、単語帳は別々に保存されます。</p>
+  if(!who){$("acct").innerHTML=`<p class="st">ログインすると、単語帳が自動でアップロードされます。別のスマホやパソコンでも、同じアカウントでログインすれば見られます。家族はそれぞれ自分のアカウントを使えば、データが混ざりません。ログインしなくても使えます（その場合、データはこの端末にだけ保存されます）。中国語版と同じアカウントが使え、学習の記録は自動でそろいます。</p>
     <form class="form" id="authForm" autocomplete="on"><input type="text" id="aEmail" placeholder="ユーザー名（例：1900）かメールアドレス" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required><input type="password" id="aPw" placeholder="パスワード（6文字以上）" autocomplete="current-password">
     <div class="btns" style="margin:0"><button class="b1" type="submit">ログイン</button><button class="b2" type="button" id="aUp">新規登録</button><button class="b2" type="button" id="aReset">パスワードを忘れた</button></div>
     <div class="err" id="aErr" role="alert"></div><p class="st">新規登録は、好きなユーザー名だけでできます（メール不要）。ユーザー名のアカウントはパスワードを忘れると元に戻せないので、必ず控えておいてください。</p></form>${fb?"":`<p class="sync">${navigator.onLine===false?"今はネットにつながっていません。つながるとログインできます。":"アカウントサービスに接続中…"}</p>`}`;return}
@@ -2227,7 +2265,7 @@ const renderAcct=()=>{
   $("acct").innerHTML=`<p>ログイン中：<b>${esc(nameOf(who.email))}</b></p><p class="sync" id="syncSt"></p>
     ${g&&!gm?`<p class="st">この端末に、ログイン前に保存した単語があります。あなたのものなら、このアカウントにまとめられます。</p><div class="btns"><button class="b1" id="aMerge">この端末のデータをアカウントにまとめる</button><button class="b2" id="aNoMerge">まとめない</button></div>`:""}
     <div class="btns"><button class="b2" id="aOut">ログアウト</button></div>
-    <p class="st">ログアウトしても、このアカウントのデータはクラウドに残り、次にログインすると自動でダウンロードされます。</p>`;
+    <p class="st">ログアウトしても、このアカウントのデータはクラウドに残り、次にログインすると自動でダウンロードされます。</p><p class="st">中国語版と日本語版で、同じアカウントなら、学習の記録（覚えた・しおり・タイピングの成績・光らせた単語・知っている単語）が自動でそろいます。単語帳の中身（訳や覚え方）と文章は、版ごとに別々です。</p>`;
   setSync(syncSt||(fb?"loading":"offline"))};
 document.addEventListener("submit",async e=>{if(e.target.id!=="authForm")return;e.preventDefault();if(!auth){$("aErr").textContent="アカウントサービスにまだ接続できていません。少ししてからもう一度試してください";return}
   try{$("aErr").textContent="ログイン中…";await auth.signInWithEmailAndPassword(mailOf($("aEmail").value),$("aPw").value);toast("ログインしました")}catch(x){$("aErr").textContent=aerr(x)}});
@@ -2255,7 +2293,7 @@ const initSync=async()=>{if(!CFG||fb||initing)return;initing=true;renderAcct();
 
 /* ---------- 启动 ---------- */
 if(!DM.size){document.querySelector("main").innerHTML='<div class="empty">辞書を準備できませんでした。初めて開くときはネット接続が必要です。つながったらページを再読み込みしてください。</div>'}
-else{const a=S.arts.find(a=>a.id===S.cur);if(a){$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text)}refresh();autoTr();if(!S.level)toast("はじめに「設定」で英語のレベルを選んでください")}
+else{const a=S.arts.find(a=>a.id===S.cur);if(a){$("txt").value=a.text;$("zhTxt").value=manualTr(a);A=analyze(a.text)}refresh();{const m=location.hash.match(/tab=(read|list|book|type|set)(?:&f=(todo|done|all))?/);if(m){if(m[2])filt=m[2];refresh();showTab(m[1]);history.replaceState(null,"",location.pathname)}}autoTr();if(!S.level)toast("はじめに「設定」で英語のレベルを選んでください")}
 renderAcct();initSync();
 let rzT,rzW=innerWidth;addEventListener("resize",()=>{if(innerWidth===rzW)return;rzW=innerWidth;if(!S.lay&&A){clearTimeout(rzT);rzT=setTimeout(renderRead,200)}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
