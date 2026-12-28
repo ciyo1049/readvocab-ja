@@ -152,6 +152,9 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 .sync.ok{color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.toast.un{display:flex;align-items:center;gap:12px;width:max-content;max-width:92vw;padding:6px 6px 6px 16px;border-radius:26px}
+.toast button{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
+.toast.on button{pointer-events:auto}
 .crop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:10px}
 .crop[hidden]{display:none}
 .cropIn{background:var(--bg);border-radius:14px;padding:12px;max-width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center}
@@ -809,7 +812,11 @@ let mirror=readLS(KEY+":m",{});
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+":m",JSON.stringify(mirror))}catch(e){toast("保存できませんでした：ブラウザーの保存容量が足りません")}};
 let syncPush=null;
 const save=()=>{saveLocal();if(syncPush)syncPush()};
-const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||1800)};
+const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.remove("un");t.style.bottom="";t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||1800)};
+// 带「撤销」按钮的提示（7 秒）：不小心点错时可以恢复
+const toastUndo=(m,undo)=>{toast(m,7000);const t=$("toast"),b=document.createElement("button"),sh=$("sheet");b.type="button";b.textContent="元に戻す";t.classList.add("un");t.append(b);
+  if(sh.classList.contains("open"))t.style.bottom=sh.offsetHeight+12+"px"; // 不挡住单词卡
+  b.onclick=e=>{e.stopPropagation();b.remove();t.classList.remove("on");clearTimeout(toast.h);undo()}};
 
 /* ---------- 词形还原 ---------- */
 const lemma=raw=>{
@@ -1152,8 +1159,12 @@ const dropWords=r=>{r.del.forEach(w=>delete S.book[w]);r.move.forEach(([w,id])=>
     if(!v.list){v.list=v.also.shift();if(!v.also.length)delete v.also}})};
 const wordsMsg=r=>{const ms=r.del.filter(w=>S.book[w].ms).length;
   return (r.del.length?`\n\n単語帳から ${r.del.length} 語を削除します${ms?`（うち ${ms} 語は「覚えた」）`:""}：\n${r.del.slice(0,12).join("、")}${r.del.length>12?" …":""}`:"")+(r.keep.length?`\n\n単語リストにもある ${r.keep.length} 語は残し、文章の記録だけを消します。`:"")};
-const setKnown=w=>{S.known[w]=Date.now();delete S.forced[w];save();refresh();toast(`覚えました：${w} は知っている単語`)};
-const setMs=(w,on)=>{if(S.book[w]){S.book[w].ms=on;save();refresh()}};
+const setKnown=w=>{const k=S.known[w],f=S.forced[w];S.known[w]=Date.now();delete S.forced[w];save();refresh();
+  toastUndo(`覚えました：${w} は知っている単語`,()=>{if(k)S.known[w]=k;else delete S.known[w];if(f)S.forced[w]=f;save();refresh()})};
+const setMs=(w,on,back)=>{const v=S.book[w];if(!v)return;const old=!!v.ms;v.ms=on;save();refresh();
+  if(old!==on||back)toastUndo(on?`「${w}」を「覚えた」にしました`:`「${w}」を「まだ覚えていない」に戻しました`,()=>{if(S.book[w])S.book[w].ms=old;save();refresh();if(back)back()})};
+const delWord=w=>{const v=S.book[w],pk=PK.has(w);if(!v)return;delete S.book[w];save();refresh();
+  toastUndo(`「${w}」を単語帳から削除しました`,()=>{if(!S.book[w])S.book[w]=v;if(pk){PK.add(w);savePK()}save();refresh()})};
 
 /* ---------- 翻译 ---------- */
 const curArt=()=>S.arts.find(a=>a.id===S.cur);
@@ -1708,7 +1719,7 @@ document.addEventListener("click",e=>{
   if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=1;delete S.known[x.dataset.forced];save();refresh();return}
   if((x=g("[data-unknown]"))){delete S.known[x.dataset.unknown];save();refresh();return}
   if((x=g("[data-ms]")))return setMs(x.dataset.ms,!S.book[x.dataset.ms].ms);
-  if((x=g("[data-del]"))){delete S.book[x.dataset.del];save();refresh();return} // 单词本里的「删除」：整个删掉
+  if((x=g("[data-del]")))return delWord(x.dataset.del); // 单词本里的「删除」：整个删掉
   if((x=g("[data-goart]")))return goArt(x.dataset.goart);
   if(g("#arBtn")||g("#arPause"))return !AR?arStart():AR.paused?arResume():arPause();
   if(g("#arStop"))return arStop();
@@ -1732,7 +1743,8 @@ document.addEventListener("click",e=>{
     if(!confirm("「最近の文章」にもうない文章から追加した単語です。整理しますか？"+wordsMsg(r)))return;
     dropWords(r);closeSheet();save();refresh();toast(`${r.del.length+r.keep.length} 語を整理しました`);return}
   if(g("#rShow")){RQ.show=true;drawRev();return}
-  if(g("#rOk")){setMs(RQ.ws[RQ.i],true);RQ.ok++;RQ.i++;RQ.show=false;drawRev();return}
+  if(g("#rOk")){const Q=RQ,i=Q.i;setMs(Q.ws[i],true,()=>{if(RQ!==Q)return;Q.ok--;if(Q.i===i+1){Q.i=i;Q.show=true}drawRev()}); // 撤销：回到刚才那张卡
+    Q.ok++;Q.i++;Q.show=false;drawRev();return}
   if(g("#rNo")){RQ.i++;RQ.show=false;drawRev();return}
   if(g("#again"))return startReview();
   if(g("#endRev")){RQ=null;$("rev").hidden=true;$("book").hidden=false;renderBook();return}
