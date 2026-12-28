@@ -152,6 +152,39 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 .sync.ok{color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.tip{margin:8px 0;padding:8px 12px;border-left:4px solid #f5b301;border-radius:8px;background:color-mix(in srgb,#f5b301 12%,transparent);font-size:15px;line-height:1.6;text-align:left}
+.grpb{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:left}
+.gh{font-weight:700;font-size:15px;margin-bottom:6px}.gh small{display:block;font-weight:400;color:var(--sub);font-size:13px;margin-top:2px}
+.gw{margin:3px 6px 3px 0;padding:6px 10px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font-size:14px;cursor:pointer;text-align:left}
+.gw b{font-size:15px}.gw{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.gh .gt{font-size:12px}.glink{border:0;background:none;padding:4px 0;color:var(--acc);font-size:12px;text-decoration:underline;cursor:pointer}
+.gw.me{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.gw.hot{background:#ffd43b;border-color:#e0a800;color:#2b2100;box-shadow:0 0 0 2px #e0a800}.gw.lift{transform:scale(1.08);box-shadow:0 8px 20px rgba(0,0,0,.35);opacity:.92;cursor:grabbing;position:relative;z-index:3}.gw.playing{background:var(--acc);color:#fff}
+#tipDlg{position:fixed;left:50%;top:14vh;transform:translateX(-50%);z-index:28;width:min(92vw,520px);padding:18px;border-radius:16px;background:var(--bg);border:2px solid var(--acc);box-shadow:0 10px 60px 100vmax rgba(0,0,0,.45)}#tipDlg[hidden]{display:none}
+#tipDlg textarea{width:100%;box-sizing:border-box;margin:10px 0;padding:10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+.tyBtns .sel{outline:4px solid var(--ink);outline-offset:3px}
+.micb{margin-left:10px;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1;vertical-align:middle;cursor:pointer;white-space:nowrap}
+.micb.on{background:#d9534f;border-color:#d9534f;color:#fff;animation:micp 1.4s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(217,83,79,.25)}}
+.tyH{margin:0 0 10px;font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.tyH[hidden]{display:none}.tyH .glink{font-size:13px}
+.tip.hide{color:transparent;background:var(--line);border-color:var(--line);cursor:pointer}
+@media(max-width:480px){.tabs button{padding-left:6px!important;padding-right:6px!important;font-size:14px!important}.tabs button .n{font-size:11px}}
+#tab-type{position:relative}
+#tyIn{position:absolute;left:0;top:120px;width:100%;height:40px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;caret-color:transparent}
+.tyc{max-width:760px;margin:10px auto;padding:22px 20px;border:2px solid var(--line);border-radius:18px}
+.tyc.ok{border-color:var(--ok)}.tyc.ng{border-color:#d9534f}
+.tyZ{font-size:20px;line-height:1.8}.tyZ b{color:var(--acc);font-weight:800;font-size:1.08em}
+.tyM{margin-top:4px;color:var(--sub);font-size:15px}.tyM b{color:var(--acc)}
+.tyE{font-size:23px;line-height:2.1;margin:16px 0 6px;cursor:text}
+.tyW{display:inline-flex;gap:4px;white-space:nowrap;margin:0 3px;vertical-align:baseline}
+.tyW i{font-style:normal;font-weight:700;display:inline-block;width:.82em;height:1.45em;line-height:1.45em;text-align:center;border-bottom:3px solid var(--ink)}
+.tyW i.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.tyW i.h{color:var(--acc)}.tyW u{text-decoration:none;font-weight:700;align-self:center}
+.tyW.ok i{color:var(--ok);border-color:var(--ok)}.tyW.ng i{color:var(--ok);border-color:var(--ok)}
+.tyR{font-size:18px;font-weight:700;margin:12px 0 4px}.tyR.ok{color:var(--ok)}.tyR.ng{color:#d9534f}
+.tyY{font-size:18px;letter-spacing:2px}.tyY s{color:#d9534f;font-weight:700}
+.tyA{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);display:flex;gap:12px;align-items:flex-start}
+.tyA .w{font-size:22px;font-weight:700}
+.tyB{height:6px;border-radius:3px;background:var(--line);max-width:760px;margin:6px auto 0;overflow:hidden}.tyB div{height:100%;background:var(--acc)}
+.tyL{list-style:none;margin:12px 0;padding:0}.tyL li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.tyK{font-size:13px;color:var(--sub);margin:10px 0 0}
 #bmBar{margin:0 0 10px}#bmBar button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it.bm{border-left:6px solid var(--acc)}.pill.bmk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
 .it.flash{animation:bmf 1.1s ease-out 2}@keyframes bmf{0%{box-shadow:0 0 0 5px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
@@ -177,6 +210,7 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
     <button role="tab" data-tab="read" aria-selected="true">文章</button>
     <button role="tab" data-tab="list" aria-selected="false">単語リスト <span class="n" id="nList"></span></button>
     <button role="tab" data-tab="book" aria-selected="false">単語帳 <span class="n" id="nBook"></span></button>
+    <button role="tab" data-tab="type" aria-selected="false">タイピング</button>
     <button role="tab" data-tab="set" aria-selected="false">設定</button>
   </nav>
 </header>
@@ -271,6 +305,11 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
   <div class="arRow">ゆっくり：<button class="sm" data-arslow="0.6">遅い</button><button class="sm" data-arslow="0.45">もっと遅い</button><button class="sm" data-arslow="0.3">一番遅い</button></div></div>
 <div class="fbar" id="backBar" hidden><button id="backBook">← 単語帳に戻る</button></div>
 
+<section id="tab-type" hidden>
+  <input id="tyIn" type="text" aria-label="単語を入力" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+  <div id="ty"></div>
+</section>
+
 <section id="tab-set" hidden>
   <div class="box" id="acctBox" hidden>
     <h2>アカウントと同期</h2>
@@ -316,6 +355,7 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 </main>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="単語の詳細"><div class="in" id="sheetIn"></div></div>
+<div id="tipDlg" role="dialog" aria-label="覚え方を書く" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="dictMsg" hidden style="position:fixed;left:16px;right:16px;top:35%;margin:auto;max-width:340px;padding:18px;background:#fff;color:#222;border-radius:14px;box-shadow:0 4px 24px #0003;text-align:center;z-index:99;font-size:15px;line-height:1.7"></div>
@@ -897,7 +937,7 @@ const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoicesch
 const LANGS={en:"en-US",zh:"zh-CN",ja:"ja-JP"};const voiceFor=l=>{const p=l==="en"?/^en[-_]US/i:l==="ja"?/^ja/i:/^zh[-_](CN|Hans)/i,q=l==="en"?/^en/i:l==="ja"?/^ja/i:/^zh/i;return voices.find(v=>p.test(v.lang))||voices.find(v=>q.test(v.lang))};
 // 熟語の見出し（go out (for ～)）を読むときは ～ と [ ] を飛ばす
 const headSay=t=>S.book[t]?t.replace(/\[[^\]]*\]/g," ").replace(/[()]/g,"").replace(/[～…]/g," ").replace(/\s+/g," ").trim()||t:t;
-const speak=(text,lang,btn)=>{if(lang==="en")text=headSay(text);if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR){arHold();if(tab==="book")arAuto()}try{syn.cancel();document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+const speak=(text,lang,btn)=>{if(lang==="en")text=headSay(text);if(!syn){toast("このブラウザーは読み上げに対応していません");return}if(AR){arHold();if(tab==="book")arAuto()}try{syn.cancel();document.querySelectorAll(".say.playing,.gw.playing").forEach(b=>b.classList.remove("playing"));
   const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang]||"zh-CN";const v=voiceFor(lang);if(v)u.voice=v;u.rate=S.rate||1;
   if(btn){u.onstart=()=>btn.classList.add("playing");u.onend=u.onerror=()=>btn.classList.remove("playing")}syn.speak(u)}catch(e){toast("読み上げに失敗しました")}};
 const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -1401,8 +1441,8 @@ const renderBook=()=>{bookMan();
   if(bSort!=="time"&&!q)ls.sort((a,b)=>a[0].localeCompare(b[0]));
   const one=([w,v])=>{const as=inArt(w)&&artSentOf(w,v),az=as&&(v[ASK]||STR[sKey(as.t)]);return `<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${bmHere===w?" bm":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
     <div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}
-    <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}${!v.sentJa&&v.sent&&!v.ja?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal data-st="${esc(sKey(v.sent))}" hidden></div>`:""}${as?`<div class="asent"><div class="sent" lang="en"><span class="tg">原文</span>${sentHTML(as.t,as.raw)}</div><div class="sent zhs${quiz?" hide":""}"${STL==="ja"?' lang="ja"':""} data-reveal data-st="${esc(sKey(as.t))}"${az?"":" hidden"}>${esc(az||"")}</div></div>`:""}
-    <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill bmk" data-bm="${esc(w)}" aria-pressed="${bmHere===w}">${bmHere===w?"🔖 しおり（押すと外す）":"🔖 しおり"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
+    <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${tipOf(v)?`<div class="tip${quiz?" hide":""}" data-reveal data-lz>💡 ${esc(tipOf(v))}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}${!v.sentJa&&v.sent&&!v.ja?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal data-st="${esc(sKey(v.sent))}" hidden></div>`:""}${as?`<div class="asent"><div class="sent" lang="en"><span class="tg">原文</span>${sentHTML(as.t,as.raw)}</div><div class="sent zhs${quiz?" hide":""}"${STL==="ja"?' lang="ja"':""} data-reveal data-st="${esc(sKey(as.t))}"${az?"":" hidden"}>${esc(az||"")}</div></div>`:""}
+    <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill" data-tip="${esc(w)}">💡 ${tipOf(v)?"覚え方を直す":"覚え方を書く"}</button>${(v.tg||[]).length?`<button class="pill" data-grp="${esc(w)}">👥 同じグループ</button>`:""}<button class="pill bmk" data-bm="${esc(w)}" aria-pressed="${bmHere===w}">${bmHere===w?"🔖 しおり（押すと外す）":"🔖 しおり"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
     <div class="rc">${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:`<button class="say" data-say="${esc(jaSay(mean(w)))}" data-l="ja" aria-label="日本語で読む">${ico}</button>`}${artOf(v)?`<button class="goArt" data-goart="${esc(w)}" aria-label="元の文章へ" title="この文がある文章に移動します">元の文</button>`:""}</div></div>`};
   let body="";
   if(bSort==="cat"){const G=new Map();ls.forEach(e=>{const c=catOf(e[0]);if(!G.has(c))G.set(c,[]);G.get(c).push(e)});
@@ -1603,7 +1643,7 @@ const renderSet=()=>{
 const renderHist=()=>{$("hist").innerHTML=S.arts.length?S.arts.map(a=>`<div><span class="ti" data-open="${a.id}">${esc(a.title)}</span><small>${new Date(a.at).toLocaleDateString()}</small><button class="pill" data-delart="${a.id}" aria-label="この文章を削除">削除</button></div>`).join(""):`<div class="st" style="border:0">まだ文章がありません。</div>`;
   // 登录时要等文章同步完再算，不然会把还没下载的文章当成已删除
   const o=orphans(),n=o.del.length+o.keep.length;$("orphBtn").hidden=!n||!!who&&syncSt!=="ok";$("orphBtn").textContent=`削除した文章の単語を整理する（${n} 語）`};
-const refresh=()=>{
+const refresh=()=>{grpC=null;
   $("lvbtn").textContent="レベル："+((LEVELS.find(l=>l[0]===S.level)||[,"未選択"])[1]);
   renderRead();renderList();renderBook();renderSet();renderHist();if(selW)openSheet(selW,true);
 };
@@ -1614,7 +1654,7 @@ const openSheet=(w,keep,quiet,ph)=>{
   selW=w;const r=DM.get(w);if(!r)return;const inb=S.book[w];const nw=isNew(w);const pb=ph&&S.book[ph];
   $("sheetIn").innerHTML=`<div class="hd">${sayBtn(w)}<div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}</div><button class="x" id="shx" aria-label="閉じる">×</button></div>
   <div class="mean" style="margin:10px 0;font-size:17px">${esc(mean(w)||(navigator.onLine===false?"（ネットにつながると意味を表示します）":"（意味を調べています…）"))}</div>
-  <div class="shTr" id="shTr" hidden></div>
+  ${inb&&selW===w&&!(tab==="type"&&TQ&&!TQ.res&&TQ.c&&TQ.c.w===w)?tipHTML(w,false):""}<div class="shTr" id="shTr" hidden></div>
   ${ph?`<div class="phbox"><div class="hd2">${sayBtn(ph)}<span class="st" style="margin:0">ここは熟語</span><b lang="en" style="font-size:18px">${esc(ph)}</b></div>
    <div class="mean" style="margin:6px 0;font-size:17px">${esc(mean(ph))}</div>
    <div class="acts"><button class="pill" data-add2="${esc(ph)}" aria-pressed="${inArt(ph)}">${inArt(ph)?"✓ 熟語は単語帳にあります（押すと外す）":pb?"＋「文章の単語」にも入れる":"＋ 熟語を単語帳に入れる"}</button></div></div>`:""}
@@ -1704,10 +1744,210 @@ const drawRev=()=>{
   el.innerHTML=`<p class="st" style="text-align:center">${RQ.i+1} / ${RQ.ws.length} 語目 · 意味を考えてから「答えを見る」を押してください</p>
   <div class="cardq"><div class="w" lang="en">${esc(w)}</div><div>${ipa(w)}</div><div style="display:flex;justify-content:center;margin:10px 0">${sayBtn(w)}</div>
   ${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}
-  <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&noteOf(v)?`<div class="jnote" lang="ja">${esc(noteOf(v))}</div>`:""}${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
+  <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&noteOf(v)?`<div class="jnote" lang="ja">${esc(noteOf(v))}</div>`:""}${RQ.show?tipHTML(w,false):""}${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
   <div class="btns">${RQ.show?`<button class="b1" id="rOk">覚えた</button><button class="b2" id="rNo">まだ覚えていない</button>`:`<button class="b1" id="rShow">答えを見る</button>`}<button class="b2" id="endRev">終わる</button></div></div>`;
   if(!RQ.show)speak(w,"en");
 };
+
+/* ---------- 记忆法 ---------- */
+// 展开／收起同组的词
+const grpOpen=b=>{const h=b.closest(".grps");if(h){h.innerHTML=grpHTML(b.dataset.grp);return}const a=b.closest(".acts"),n=a.nextElementSibling;if(n&&n.classList.contains("grps")){n.remove();return}a.insertAdjacentHTML("afterend",`<div class="grps">${grpHTML(b.dataset.grp)}</div>`)};
+const tipOf=v=>(v&&(v.myTip||v.tip))||"";
+const tipHTML=(w,btn)=>{const t=tipOf(S.book[w]);return(t?`<div class="tip">💡 ${tapWords(t)}${btn?` <button class="pill" data-tip="${esc(w)}">直す</button>`:""}</div>`:btn?`<div style="margin-top:8px"><button class="pill" data-tip="${esc(w)}">💡 自分の覚え方を書く</button></div>`:"")};
+const shortMean=w=>{const m=String(tyMean(w)||"").replace(/（[^）]*）/g,"").replace(/^\s*[a-z]+\.\s*/i,"").split(/[；;，,]/)[0].trim();return m.length>12?m.slice(0,11)+"…":m};
+var grpC=null,grpN=-1;const grpIx=()=>{const n=Object.keys(S.book).length;if(!grpC||grpN!==n){grpC=new Map();grpN=n;
+  Object.entries(S.book).sort((a,b)=>b[1].added-a[1].added).forEach(([w,v])=>(v.tg||[]).forEach(g=>{const k=g.split("|")[0];if(!grpC.has(k))grpC.set(k,[]);grpC.get(k).push([+g.split("|")[3]||0,w])}));grpC.forEach((L,k)=>grpC.set(k,L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])))}return grpC};
+const grpAnchor=k=>S.book[(grpIx().get(k)||[])[0]];
+const grpList=(k,ex)=>{const L=[...new Set([...(grpIx().get(k)||[]),...(ex?ex.split(","):[]).filter(x=>mean(x))])],o=((grpAnchor(k)||{}).go||{})[k];
+  if(!o)return L;const has=new Set(L),r=o.filter(x=>has.has(x)),d=new Set(r);return[...r,...L.filter(x=>!d.has(x))]};
+const isHot=(k,x)=>S.book[x]?!!S.book[x].hot:(((grpAnchor(k)||{}).gh||{})[k]||[]).includes(x);
+const hotTap=(k,x)=>{const on=!isHot(k,x),v=S.book[x];if(v){if(on)v.hot=1;else delete v.hot}
+  else{const a=grpAnchor(k);if(!a)return;const l=((a.gh||{})[k]||[]).filter(y=>y!==x);if(on)l.push(x);a.gh=Object.assign({},a.gh,{[k]:l});if(!l.length)delete a.gh[k]}
+  save();document.querySelectorAll(".gw").forEach(b=>{if(b.dataset.say===x&&(v||b.closest(".grpb").dataset.g===k)){b.classList.toggle("hot",on);b.setAttribute("aria-pressed",on)}})};
+const grpHTML=(w,max)=>{const G=((S.book[w]||{}).tg||[]);if(!G.length)return "";const ix=grpIx(),show=G.slice(0,max||99);
+  return show.map(g=>{const[k,note,ex]=g.split("|"),L=grpList(k,ex);
+    return `<div class="grpb" data-g="${esc(k)}"><div class="gh">👥 【グループ】${esc(k)}<small>${esc(note||"")}</small><small class="gt">押す＝発音 · 長押し＝光らせる（重点） · ドラッグ＝並べ替え${(((grpAnchor(k)||{}).go)||{})[k]?` · <button type="button" class="glink" data-greset="${esc(k)}">元の順番に戻す</button>`:""}</small></div>${L.map(x=>`<button type="button" class="gw${x===w?" me":""}${isHot(k,x)?" hot":""}" aria-pressed="${isHot(k,x)}" data-say="${esc(x)}" data-l="en"><b lang="en">${esc(x)}</b> ${esc(shortMean(x))}</button>`).join("")}</div>`}).join("")
+    +(G.length>show.length?`<button class="pill" data-grp="${esc(w)}">ほか ${G.length-show.length} グループ</button>`:"")};
+/* 长按变亮、拖动排序。电脑：按住直接拖；手机：先长按（词会浮起来）再拖，这样不影响上下滑动 */
+let GD=null,gSwallow=0;const gEnd=()=>{if(!GD)return;clearTimeout(GD.t);GD.el.classList.remove("lift");GD=null};
+document.addEventListener("pointerdown",e=>{const el=e.target.closest(".gw");if(!el||e.button)return;gEnd();
+  GD={el,box:el.closest(".grpb"),x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=="mouse",arm:false,drag:false};
+  GD.t=setTimeout(()=>{if(!GD||GD.drag)return;GD.arm=true;GD.el.classList.add("lift");if(navigator.vibrate)navigator.vibrate(15)},450)});
+document.addEventListener("pointermove",e=>{if(!GD||e.pointerId!==GD.id)return;
+  if(!GD.drag){if(Math.hypot(e.clientX-GD.x,e.clientY-GD.y)<8)return;if(GD.touch&&!GD.arm){gEnd();return}GD.drag=true;clearTimeout(GD.t);GD.el.classList.add("lift")}
+  const o=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest(".gw")).find(n=>n&&n!==GD.el&&n.closest(".grpb")===GD.box);if(!o)return;
+  const L=[...GD.box.querySelectorAll(".gw")],after=L.indexOf(o)>L.indexOf(GD.el),r=o.getBoundingClientRect(),past=after?e.clientX>r.left+r.width*.35:e.clientX<r.left+r.width*.65; // 过了一点才换，免得来回跳
+  if(past)o[after?"after":"before"](GD.el)});
+document.addEventListener("pointerup",e=>{if(!GD||e.pointerId!==GD.id)return;const{el,box,arm,drag}=GD,k=box.dataset.g;gEnd();
+  if(!drag&&!arm)return;gSwallow=Date.now();
+  if(drag){const a=grpAnchor(k);if(a){a.go=Object.assign({},a.go,{[k]:[...box.querySelectorAll(".gw")].map(b=>b.dataset.say)});save()}}else hotTap(k,el.dataset.say)});
+document.addEventListener("pointercancel",gEnd);
+document.addEventListener("touchmove",e=>{if(GD&&(GD.arm||GD.drag))e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".gw"))e.preventDefault()});
+document.addEventListener("click",e=>{if(gSwallow&&Date.now()-gSwallow<400&&e.target.closest(".grpb")){e.stopPropagation();e.preventDefault()}gSwallow=0},true);
+const grpReset=b=>{const k=b.dataset.greset,a=grpAnchor(k),box=b.closest(".grpb");if(a&&a.go){delete a.go[k];if(!Object.keys(a.go).length)delete a.go;save()}
+  const ix=grpIx().get(k)||[];ix.slice().reverse().forEach(x=>{const n=[...box.querySelectorAll(".gw")].find(g=>g.dataset.say===x);if(n)box.querySelector(".gh").after(n)});b.remove()};
+const tipEdit=w=>{const v=S.book[w];if(!v)return;const d=$("tipDlg");d.innerHTML=`<b style="font-size:19px" lang="en">${esc(w)}</b> <span class="st">${esc(shortMean(w))}</span>
+  <textarea id="tipTxt" rows="5" placeholder="自分の覚え方を書きましょう。つづりや発音と意味をつなげると、忘れにくくなります。"></textarea>
+  <div class="btns"><button class="b1" id="tipOk">保存</button><button class="b2" id="tipNo">やめる</button>${v.myTip&&v.tip?`<button class="b2" id="tipBack">元に戻す</button>`:""}</div>`;
+  d.hidden=false;const x=$("tipTxt");x.value=tipOf(v);x.focus();
+  const done=s=>{d.hidden=true;if(s!==null){if(s&&s!==v.tip)v.myTip=s;else delete v.myTip;save();refresh();if(tab==="type")drawTy()}};
+  $("tipOk").onclick=()=>done(x.value.trim());$("tipNo").onclick=()=>done(null);const b=$("tipBack");if(b)b.onclick=()=>done("")};
+
+/* ---------- 打字记：訳を見る，把例句里的单词打出来。只考「已记住」的词 ----------
+   记录存在单词里：v.ty={n:答对次数, x:答错次数, t:最后一次考的时间, r:1＝要再记}，跟着单词同步 */
+let TQ=null,tySrc=readLS(KEY+":tysrc","all"),tyN=readLS(KEY+":tyn",10),tyM=readLS(KEY+":tym","zh"); // tyM：zh＝訳を見る，say＝听写
+const tySet=(k,v)=>{try{localStorage.setItem(KEY+":"+k,JSON.stringify(v))}catch(e){}};
+const isLt=c=>/[\p{L}\p{N}]/u.test(c),tyNorm=s=>[...String(s).normalize("NFKC").normalize("NFD").toLowerCase()].filter(isLt).join("");
+// 一个词的考题：ans＝要打的部分（句子里的形式），parts＝句子切成 [文字, 是否要填]
+const tyCard=w=>{const v=S.book[w];if(!v)return null;const s=String(v.sent||""),raw=String(v.raw||w).trim();
+  if(s&&raw){const re=new RegExp("(?<![\\p{L}\\p{N}])"+raw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\p{N}])","giu");let p=0,m,ps=[],ans="";
+    while((m=re.exec(s))){if(m.index>p)ps.push([s.slice(p,m.index),false]);ps.push([m[0],true]);ans=ans||m[0];p=m.index+m[0].length}
+    if(ans){if(p<s.length)ps.push([s.slice(p),false]);return{w,v,ans,parts:ps,z:(v.ja?v.sentJa:v.sentZh)||STR[sKey(s)]||""}}}
+  const a=headSay(w);return{w,v,ans:a,parts:[[a,true]],z:""}};
+// 去掉释义里的英文说明（不然会把答案露出来）
+const tyMean=w=>{let m=mean(w).replace(/〔[^〕]*〕/g," "),p;do{p=m;m=m.replace(/[（(\[][^（()）\[\]]*[A-Za-z]{2,}[^（()）\[\]]*[）)\]]/g,"")}while(m!==p);return m.replace(/^\s*【\d+】\s*/,"").replace(/\s+/g," ").replace(/[A-Za-z]{2,}(?![A-Za-z]*\.)/g,"…").trim()};
+// 译文里要加粗的地方：先按释义找；说法不同的，再用两个字、一个字去找（loose）
+// 只对上一个字时，扩大到整个词（「增」→「增长」）
+const zhSeg=typeof Intl!=="undefined"&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
+const tyWide=(z,r)=>{if(!zhSeg)return r;const G=[...zhSeg.segment(z)].map(g=>[g.index,g.index+g.segment.length]);
+  return r.map(([s,e])=>{const g=e-s===1&&G.find(g=>g[0]<=s&&g[1]>=e&&g[1]-g[0]<=4);return g||[s,e]}).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)};
+const tyMark=(z,zb)=>{const r=[];for(const x of String(zb||"").split("+")){if(!x)continue;const[t,k]=x.split("@");let i=-1;for(let n=+k||1;n>0;n--){i=z.indexOf(t,i+1);if(i<0)return null}r.push([i,i+t.length])}
+  r.sort((a,b)=>a[0]-b[0]);return r.length?r:null};
+const tyBold=(z,w)=>{const M=tyMark(z,(S.book[w]||{}).zb);if(M)return{r:M,loose:false};const T=zhTerms(tyMean(w));let r=hlFind(z,T);if(r.length)return{r:tyWide(z,r),loose:false};
+  const o=fold(z),find=L=>{for(const t of L){const i=o.indexOf(t);if(i>=0)return[[i,i+t.length]]}return[]},A=[],B=[];
+  T.map(fold).forEach(t=>{for(let i=0;i+2<=t.length;i++){const s=t.slice(i,i+2);if([...s].some(c=>!STOPC.has(c)))A.push(s)}
+    for(const c of t)if(/[一-鿿]/.test(c)&&!STOPC.has(c))B.push(c)});
+  r=find(A);if(!r.length)r=find(B);if(!r.length)r=find(T.flatMap(t=>[...fold(t)].filter(c=>/[一-鿿]/.test(c))));return{r:tyWide(z,r),loose:true}};
+const tyKeys=v=>["all",...srcKeys(v)];
+const tyPool=()=>Object.entries(S.book).filter(([w,v])=>v.ms&&tyKeys(v).includes(tySrc)&&tyNorm(v.sent&&v.raw||w));
+const TYGAP=[3,7,14,30],DAY=864e5;
+// 离下次该考还有几天（按日期算，不看几点）；0 或负数＝该考了
+const tyWait=y=>{const d=x=>{const t=new Date(x);return Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY)};return d(y.t)+TYGAP[Math.min(Math.max((y.s||1)-1,0),3)]-d(Date.now())};
+const tyKind=v=>!v.ty?"nw":v.ty.r?"r":tyWait(v.ty)<=0?"due":"wait";
+const hotWs=()=>Object.entries(S.book).filter(([w,v])=>v.hot&&tyNorm(tyCard(w).ans)).map(([w])=>w);
+const tyStart=ws=>{arStop();if(!ws){const O={r:0,due:1,nw:2,wait:3},P=tyPool(),due=P.filter(([,v])=>tyKind(v)!=="wait"); // 先考要再记的，再考到日子的，再考没考过的
+    ws=(due.length?due:P).map(e=>{const k=tyKind(e[1]);return[O[k],k==="nw"?Math.random():tyWait(e[1].ty),e[0]]}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,tyN).map(e=>e[2])}
+  for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}
+  if(!ws.length)return;TQ={ws,i:0,ok:0,bad:[],buf:"",hint:0,res:null,m:tyM};drawTy();window.scrollTo(0,0);tySay()};
+const tySay=()=>{if(TQ&&TQ.m==="say"&&TQ.c&&!TQ.res&&TQ.i<TQ.ws.length)speak(TQ.c.ans,"en")};
+const TOUCH=matchMedia("(pointer:coarse)").matches;
+const MOB=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const tyFocus=tap=>{if((MOB||(tap===true&&TOUCH))&&TQ&&!TQ.res&&TQ.i<TQ.ws.length){$("tyIn").value=TQ.buf;$("tyIn").focus({preventScroll:true})}}; // 手机才需要输入框；电脑直接听键盘，不受输入法影响
+const tyLen=()=>[...TQ.c.ans].filter(isLt).length;
+const tySlots=(a,cls)=>{let n=0;const b=[...TQ.buf];
+  return a.split(/(\s+)/).map(x=>/^\s*$/.test(x)?x:`<span class="tyW ${cls||""}">`+[...x].map(c=>{if(!isLt(c))return`<u>${esc(c)}</u>`;const i=n++;
+    return cls?`<i>${esc(c)}</i>`:`<i class="${i===b.length?"on":""}${i<TQ.hint?" h":""}">${esc(b[i]||"")}</i>`}).join("")+"</span>").join("")};
+const tySel=n=>{const B=[...document.querySelectorAll(".tyBtns button")];if(!B.length||!TQ)return;TQ.sel=((n||0)+B.length)%B.length;B.forEach((b,i)=>b.classList.toggle("sel",i===TQ.sel))};
+const drawTy=()=>{const el=$("ty");
+  if(!TQ){const all=Object.entries(S.book).filter(([,v])=>v.ms),cnt=new Map([["all",all.length]]);all.forEach(([,v])=>srcKeys(v).forEach(k=>cnt.set(k,(cnt.get(k)||0)+1)));
+    if(!cnt.has(tySrc))tySrc="all";const P=tyPool(),K={r:0,due:0,nw:0,wait:0};P.forEach(([,v])=>K[tyKind(v)]++);const r=K.r;
+    el.innerHTML=`<h2>タイピングで覚える</h2><p class="st">訳を見て、例文の空いている単語を入力します。単語帳の「覚えた」の単語から出題します。</p>`+(all.length?`
+    <div class="seg"><span class="st" style="margin:0;align-self:center">範囲：</span>${[...cnt].map(([k,n])=>`<button class="b2" data-tysrc="${esc(k)}" aria-pressed="${k===tySrc}">${esc(SRCN.get(k)||k)} ${n}</button>`).join("")}</div>
+    <div class="seg"><span class="st" style="margin:0;align-self:center">1回に：</span>${[10,20,50].map(n=>`<button class="b2" data-tyn="${n}" aria-pressed="${n===tyN}">${n}語</button>`).join("")}</div>
+    <div class="seg"><span class="st" style="margin:0;align-self:center">出し方：</span>${[["zh","訳を見る"],["say","🎧 聞き取り"]].map(([k,t])=>`<button class="b2" data-tym="${k}" aria-pressed="${k===tyM}">${t}</button>`).join("")}</div>
+    <p class="st">もう一度 <b>${r}</b>語 · 今日の復習 <b>${K.due}</b>語 · 未出題 <b>${K.nw}</b>語 · 復習日前 <b>${K.wait}</b>語</p>
+    <p class="tyK" style="margin:0 0 12px">正解した単語は、3日後・7日後・14日後・30日後にもう一度出ます。${r+K.due+K.nw?"":"今日の分は全部終わりました。「スタート」を押すと、先に復習できます。"}</p>
+    <div class="btns"><button class="b1" id="tyGo">スタート</button>${r?`<button class="b2" id="tyBad">もう一度の ${r}語だけ</button>`:""}${hotWs().length?`<button class="b2" id="tyHot">⭐ 光らせた ${hotWs().length}語だけ</button>`:""}</div>`
+    :`<div class="empty">「覚えた」の単語がまだありません。単語帳で「覚えたにする」を押してから、ここで練習してください。</div>`);return}
+  while(TQ.i<TQ.ws.length&&!(TQ.c&&TQ.c.w===TQ.ws[TQ.i]&&S.book[TQ.c.w])&&!(TQ.c=tyCard(TQ.ws[TQ.i])))TQ.ws.splice(TQ.i,1); // 中途被删掉的词跳过
+  if(TQ.i>=TQ.ws.length){const n=TQ.ws.length;el.innerHTML=`<div class="tyc"><h2 style="margin-top:0">1回分が終わりました</h2><p style="font-size:20px">${n}語のうち、正解 <b>${TQ.ok}</b>語</p>
+    ${TQ.bad.length?`<p class="st">次の単語は、次回いちばん先に出ます：</p><ul class="tyL">${TQ.bad.map(w=>`<li>${sayBtn(w)}<div><b lang="en">${esc(w)}</b><div class="st" style="margin:0">${esc(mean(w))}</div></div></li>`).join("")}</ul>`:"<p>全問正解！</p>"}
+    <div class="btns tyBtns">${TQ.bad.length?`<button class="b1" id="tyAgain">まちがえた ${TQ.bad.length}語をもう一度</button>`:""}<button class="${TQ.bad.length?"b2":"b1"}" id="tyGo">もう1回</button><button class="b2" id="tyEnd">最初に戻る</button></div></div>`;$("tyIn").blur();tySel(TQ.sel);if(MIC.on)micStop();return}
+  const{w,v,parts,z,ans}=TQ.c,b=TQ.c.b||(TQ.c.b=z?tyBold(z,w):{r:[],loose:true}),res=TQ.res;
+  let zh="",p=0;b.r.forEach(([s,e])=>{zh+=esc(z.slice(p,s))+`<b>${esc(z.slice(s,e))}</b>`;p=e});zh+=esc(z.slice(p));
+  const mark=()=>{const A=[...ans].filter(isLt).map(tyNorm);return[...TQ.buf].map((c,i)=>tyNorm(c)===A[i]?esc(c):`<s>${esc(c)}</s>`).join("")};
+  el.innerHTML=`<p class="st" style="text-align:center;margin:0">${TQ.i+1} / ${TQ.ws.length} 語目 · 正解 ${TQ.ok}</p><div class="tyB"><div style="width:${(TQ.i+(res?1:0))/TQ.ws.length*100}%"></div></div>
+  <div class="tyc ${res||""}">${TQ.m==="say"&&!res?`<div class="btns" style="margin-top:0"><button class="b1" id="tyHear">🔊 もう一度聞く</button>${TQ.peek?"":`<button class="b2" id="tyPeek">訳を見る</button>`}</div>`:""}${TQ.m==="say"&&!res&&!TQ.peek?"":(z?`<div class="tyZ" lang="ja">${zh}</div>`:"")+(b.loose?`<div class="tyM">入れる単語：<b>${esc(tyMean(w))}</b></div>`:"")}
+  <div class="tyE" lang="en">${parts.map(([t,f])=>f?tySlots(t,res):tapWords(t)).join("")}${res?"":`<button type="button" id="tyMic" class="micb" aria-label="声で文字を入れる">🎤 文字を言う</button>`}</div>${res?"":`<div class="tyH" id="tyHeard" hidden></div>`}
+  ${!res?`<div class="btns tyBtns"><button class="b1" id="tyOk">決定</button><button class="b2" id="tyHint">ヒント（1文字）</button><button class="b2" id="tyNo">わからない</button><button class="b2" id="tyEnd">終わる</button></div>
+    <p class="tyK">そのまま入力できます。スペース＝ボタンを選ぶ、Enter＝押す。例文のほかの単語を押すと、意味と発音が出ます。${TOUCH?"キーボードが出ないときは、下線を押してください。":""}ヒントを使った単語は、次回も出ます。</p>`
+  :`<div class="tyR ${res}">${res==="ok"?"✓ 正解！覚えました":TQ.why==="hint"?"つづりは正解。ヒントを使ったので、次回もう一度":"✗ 正解は上の緑の文字です。次回もう一度"}</div>
+    ${res==="ng"&&TQ.why!=="hint"&&TQ.buf?`<div class="tyY">入力した文字：<span lang="en">${mark()}</span></div>`:""}
+    <div class="tyA">${sayBtn(w)}<div style="flex:1"><span class="w" lang="en">${esc(w)}</span> ${ipa(w)}<div>${esc(mean(w))}</div>${noteOf(v)?`<div class="jnote">${esc(noteOf(v))}</div>`:""}${tipHTML(w,true)}${v.ty&&v.ty.x>1?`<div class="tyK">これまでに ${v.ty.x} 回まちがえました</div>`:""}</div>${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:""}</div>
+    <div class="btns tyBtns" style="margin-top:14px"><button class="b1" id="tyNext">${TQ.i+1<TQ.ws.length?"次へ":"結果を見る"}</button>${res==="ng"&&v.ms?`<button class="b2" id="tyUn">「まだ覚えていない」に戻す</button>`:""}<button class="b2" id="tyEnd">終わる</button></div>${TOUCH?"":`<p class="tyK">スペース＝ボタンを選ぶ、Enter＝押す。</p>`}<div class="grps">${grpHTML(w,2)}</div>`}</div>`;
+  if(!res)el.querySelectorAll(".tyE .t[data-w]").forEach(e=>{if(e.dataset.w===w||e.dataset.w===tyNorm(ans)){e.removeAttribute("data-w");e.removeAttribute("tabindex");e.removeAttribute("role")}});
+  tySel(TQ.sel);micUI();if(!MIC.on)tyFocus()};
+const tyDone=(ok,why)=>{const v=S.book[TQ.c.w];if(!v){drawTy();return}const y=Object.assign({n:0,x:0},v.ty,{t:Date.now()});
+  if(ok){y.n++;if(!v.ty||y.r||tyWait(v.ty)<=0)y.s=y.r?1:(y.s||0)+1;delete y.r;TQ.ok++}else{y.x++;y.r=1;y.s=0;TQ.bad.push(TQ.c.w)}v.ty=y;TQ.res=ok?"ok":"ng";TQ.sel=0;TQ.why=why;save();if($("sheet").classList.contains("open"))closeSheet();drawTy();speak(TQ.c.w,"en")};
+const tyCheck=()=>{if(!TQ||TQ.res)return;const a=tyNorm(TQ.c.ans),b=tyNorm(TQ.buf),left=tyLen()-[...TQ.buf].length;
+  if(b!==a&&b&&b===tyNorm(headSay(TQ.c.w))){toast("単語は合っています。ここでは形が変わります（過去形・複数形など）",3500);return} // 打了原形：不算错，再想一想
+  if(left>0){toast(`あと ${left} 文字です。思い出せないときは「わからない」を押してください`,2500);return}
+  if(b===a)tyDone(!TQ.hint,TQ.hint?"hint":"");else tyDone(false,"")};
+const tyNext=()=>{TQ.i++;TQ.buf="";TQ.hint=0;TQ.res=null;TQ.why="";TQ.c=null;TQ.sel=0;TQ.peek=false;MIC.skip=MIC.len;MIC.heard="";if($("sheet").classList.contains("open"))closeSheet();drawTy();tySay()};
+const tyHint=()=>{const A=[...TQ.c.ans].filter(isLt);let k=0;const b=[...TQ.buf];while(k<b.length&&tyNorm(b[k])===tyNorm(A[k]))k++; // 保留前面对的，再给下一个字母
+  if(k<A.length){TQ.buf=A.slice(0,k+1).join("").toLowerCase();TQ.hint=k+1}if([...TQ.buf].length>=tyLen())TQ.sel=0;drawTy()};
+const tyType=s=>{if(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(s))toast("英語キーボードに切り替えてください",2500);TQ.buf=[...s.normalize("NFKC")].filter(c=>/[\p{Script=Latin}\p{N}]/u.test(c)).slice(0,tyLen()).join("");TQ.sel=0;drawTy()};
+$("tyIn").addEventListener("input",e=>{if(!TQ||TQ.res||e.isComposing)return;tyType(e.target.value)});
+$("tyIn").addEventListener("compositionend",e=>{if(TQ&&!TQ.res)tyType(e.target.value)});
+document.addEventListener("keydown",e=>{if(tab!=="type"||!TQ||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!$("tipDlg").hidden)return;const t=e.target;
+  if(/^(TEXTAREA|SELECT)$/.test(t.tagName))return;
+  if(e.key===" "){e.preventDefault();if(t.tagName==="BUTTON")t.blur();tySel((TQ.sel||0)+(e.shiftKey?-1:1));return}
+  if(e.key==="Enter"){if(t.tagName==="BUTTON"&&t.matches(":focus-visible"))return;e.preventDefault();const b=document.querySelector(".tyBtns .sel");if(!e.repeat&&b)b.click();return}
+  if(TQ.i>=TQ.ws.length)return;
+  if(TQ.res||t.id==="tyIn"||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  if(e.key==="Backspace"){e.preventDefault();TQ.buf=[...TQ.buf].slice(0,-1).join("");TQ.hint=Math.min(TQ.hint,TQ.buf.length+(TQ.hint?1:0));drawTy()}
+  else if(/^[\p{Script=Latin}\p{N}]$/u.test(e.key)){e.preventDefault();tyType(TQ.buf+e.key)}});
+/* ---------- 说字母来填：h, a, p, p, y ----------
+   浏览器自带的语音识别（声音会送到浏览器公司的服务器去识别，要联网）。识别常把字母听成同音的单词（y→why），所以要换回字母 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LNAME={};("a:a ay eh eight 8 hey|b:b be bee|c:c see sea si|d:d dee di|e:e ee|f:f ef eff|g:g gee|h:h aitch haitch age ach etch each|i:i eye aye ai|j:j jay|k:k kay kei|l:l el ell elle|m:m em um|n:n en and end an in|o:o oh owe 0 zero|p:p pee pea|q:q queue cue kew|r:r are ar our|s:s es ess as|t:t tea tee ti|u:u you ewe yu|v:v vee vi|w:w|x:x ex eggs|y:y why wye|z:z zee zed")
+  .split("|").forEach(l=>{const[k,v]=l.split(":");v.split(" ").forEach(x=>LNAME[x]=k)});
+const KANA=[["ダブリュー","w"],["ダブルユー","w"],["エックス","x"],["エイチ","h"],["エッチ","h"],["ジェイ","j"],["ジェー","j"],["キュー","q"],["アール","r"],["ティー","t"],["ディー","d"],["ゼット","z"],["ズィー","z"],["ヴィー","v"],["ブイ","v"],["ビー","b"],["シー","c"],["エフ","f"],["ジー","g"],["アイ","i"],["ケー","k"],["ケイ","k"],["エル","l"],["エム","m"],["エヌ","n"],["エン","n"],["オー","o"],["ピー","p"],["エス","s"],["テー","t"],["デー","d"],["ユー","u"],["ワイ","y"],["エー","a"],["エイ","a"],["イー","e"]];
+// 听到的一句话 → 字母。cur＝已经填好的，ans＝答案：同一个音有两种可能时（see＝c 还是 s-e-e），选和答案接得上的
+const spellOf=(text,cur,ans)=>{let s=String(text).normalize("NFKC");KANA.forEach(([k,l])=>s=s.split(k).join(" "+l+" "));
+  s=s.replace(/double[\s-]*(you|u)\b/gi," w ").replace(/['’]/g,"");const T=s.split(/[^A-Za-z0-9]+/).filter(Boolean);let o="",dbl=false,bad=0;
+  for(const t of T){const l=t.toLowerCase();if(l==="double"){dbl=true;continue}
+    const nm=LNAME[l],opts=[];if(nm)opts.push(nm);if(l.length>1&&/^[a-z]+$/.test(l))opts.push(l);
+    let p=opts.find(x=>ans.startsWith(cur+o+x));
+    if(!p){if(l.length===1)p=nm;else if(t===t.toUpperCase()&&/^[A-Z]+$/.test(t))p=l;else if(nm)p=nm;else{bad++;dbl=false;continue}} // 听成了别的单词：不填
+    o+=dbl&&p.length===1?p+p:p;dbl=false}
+  return{o,bad}};
+const MIC={on:false,rec:null,skip:0,len:0,lang:readLS(KEY+":mic","en-US"),heard:"",t:0,quick:0};
+const micUI=()=>{const b=$("tyMic");if(b){b.classList.toggle("on",MIC.on);b.setAttribute("aria-pressed",MIC.on);b.textContent=MIC.on?"🎤 聞いています…":"🎤 文字を言う"}
+  const m=$("tyHeard");if(m){m.hidden=!MIC.on;m.innerHTML=`<span>${MIC.heard?esc(MIC.heard):"1文字ずつ言ってください（例：h, a, p, p, y）。言い間違えたら delete。"}</span><button type="button" class="glink" id="tyMicL">${MIC.lang==="en-US"?"うまく聞き取れないときは、日本語読みに切り替え":"今は日本語読み（エイチ、エー…）。英語読みに戻す"}</button>`}};
+const micStop=msg=>{MIC.on=false;const r=MIC.rec;MIC.rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}if(msg)toast(msg,4500);micUI()};
+const micGet=(alts,final)=>{const ans=tyNorm(TQ.c.ans),cur=tyNorm(TQ.buf),A=alts.map(t=>({t,...spellOf(t,cur,ans)}));const w=alts[0].toLowerCase().replace(/[^a-z]/g,"");
+  if(final&&w!==ans){ // 口令
+    if(/^(delete|back|backspace)$/.test(w)||/^(消して|バック|デリート)/.test(alts[0].trim())){TQ.buf=[...TQ.buf].slice(0,-1).join("");TQ.hint=Math.min(TQ.hint,TQ.buf.length);MIC.heard="1文字消しました";drawTy();return}
+    if(/^(clear|deleteall)$/.test(w)){TQ.buf="";TQ.hint=0;MIC.heard="全部消しました。もう一度どうぞ";drawTy();return}
+    if(/^enter$/.test(w)){tyCheck();return}}
+  const b=A.find(x=>x.o&&ans.startsWith(cur+x.o))||A.find(x=>x.o&&!x.bad)||A.find(x=>x.o); // 识别给出几种可能时，优先用接得上答案的
+  if(!final){MIC.heard="聞こえた文字："+(b&&!b.bad?b.o.toUpperCase().split("").join(" "):alts[0]);micUI();return}
+  if(!b){MIC.heard=`「${alts[0].trim()}」と聞こえました。1文字ずつ言ってください`;micUI();return}
+  MIC.heard="聞こえた文字："+b.o.toUpperCase().split("").join(" ");tyType(TQ.buf+b.o)};
+const micStart=()=>{if(!SR){toast("このブラウザーは音声認識に対応していません。Edge・Chrome・Safari で開いてください",4000);return}
+  if(navigator.onLine===false){toast("音声認識にはネット接続が必要です",3000);return}
+  const r=new SR();r.lang=MIC.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=5;MIC.rec=r;MIC.on=true;MIC.skip=MIC.len=0;MIC.t=Date.now();
+  r.onresult=e=>{MIC.len=e.results.length;if(!TQ||!TQ.c||TQ.res||tab!=="type"){MIC.skip=MIC.len;return} // 答完以后读单词的声音不算
+    for(let i=Math.max(e.resultIndex,MIC.skip);i<e.results.length;i++){const x=e.results[i],a=[...x].map(y=>y.transcript).filter(Boolean);if(!a.length)continue;if(x.isFinal)MIC.skip=i+1;micGet(a,x.isFinal);if(!TQ||TQ.res)break}};
+  r.onerror=e=>{const m={"not-allowed":"マイクが許可されていません。ブラウザーの表示で「許可」を押してください","service-not-allowed":"ここでは音声認識が使えません。Edge・Chrome・Safari で開いてください",network:"音声認識につながりません。ネットを確認してください","audio-capture":"マイクが見つかりません","language-not-supported":"このブラウザーはこの言語の認識に対応していません"}[e.error];if(m)micStop(m)};
+  r.onend=()=>{if(!MIC.on||MIC.rec!==r)return;MIC.quick=Date.now()-MIC.t<1500?MIC.quick+1:0; // 安静一会儿浏览器会自己停：接着听
+    if(MIC.quick>2||tab!=="type"||!TQ||document.hidden){MIC.quick=0;micStop(tab==="type"&&TQ&&!document.hidden?"音声認識が止まりました。もう一度 🎤 を押してください":"");return}
+    MIC.skip=MIC.len=0;MIC.t=Date.now();try{r.start()}catch(x){micStop("音声認識が止まりました。もう一度 🎤 を押してください")}};
+  MIC.heard="";try{r.start()}catch(x){micStop("音声認識を始められません")}micUI();$("tyIn").blur()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&MIC.on)micStop()});
+const tyClick=(g,x)=>{
+  if((x=g("#tyMic"))){x.blur();MIC.on?micStop():micStart();return true}
+  if((x=g("#tyMicL"))){MIC.lang=MIC.lang==="en-US"?"ja-JP":"en-US";tySet("mic",MIC.lang);micStop();micStart();return true}
+  if((x=g("[data-tysrc]"))){tySrc=x.dataset.tysrc;tySet("tysrc",tySrc);drawTy();return true}
+  if((x=g("[data-tyn]"))){tyN=+x.dataset.tyn;tySet("tyn",tyN);drawTy();return true}
+  if((x=g("[data-tym]"))){tyM=x.dataset.tym;tySet("tym",tyM);drawTy();return true}
+  if(g("#tyHear")){tySay();tyFocus();return true}
+  if(g("#tyPeek")){TQ.peek=true;drawTy();return true}
+  if((x=g("[data-tip]"))){tipEdit(x.dataset.tip);return true}
+  if(g(".t[data-w]")){setTimeout(()=>{if(document.activeElement&&document.activeElement.id!=="tyIn")document.activeElement.blur()},0);return false} // 例句里的词：交给后面，发音＋释义
+  if(g("#tyGo")){tyStart();return true}
+  if(g("#tyHot")){tyStart(hotWs());return true}
+  if(g("#tyBad")){tyStart(tyPool().filter(([,v])=>v.ty&&v.ty.r).map(([w])=>w));return true}
+  if(g("#tyAgain")){tyStart([...TQ.bad]);return true}
+  if(g("#tyEnd")){if(MIC.on)micStop();TQ=null;$("tyIn").blur();drawTy();return true}
+  if(g("#tyOk")){tyCheck();tyFocus();return true}
+  if(g("#tyHint")){tyHint();return true}
+  if(g("#tyNo")){tyDone(false,"no");return true}
+  if(g("#tyNext")){tyNext();return true}
+  if(g("#tyUn")){setMs(TQ.c.w,false);drawTy();return true}
+  if(g(".tyE")){tyFocus(true);return true}return false};
 
 /* ---------- 事件 ---------- */
 const go=()=>{const text=$("txt").value.trim();if(!text){toast("先に英語の文章を貼り付けてください");return}
@@ -1722,17 +1962,18 @@ const go=()=>{const text=$("txt").value.trim();if(!text){toast("先に英語の�
 let pendingGo=false;
 const showTab=t=>{if(tab==="book"&&t!=="book"){bookY=scrollY;arHold()}padOff();
   tab=t;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
-  ["read","list","book","set"].forEach(n=>$("tab-"+n).hidden=n!==t);if(t!=="book"&&RQ){RQ=null;$("rev").hidden=true;$("book").hidden=false}
+  ["read","list","book","type","set"].forEach(n=>$("tab-"+n).hidden=n!==t);if(t!=="book"&&RQ){RQ=null;$("rev").hidden=true;$("book").hidden=false}
   if(t!=="read")fromBook=false;$("backBar").hidden=!(t==="read"&&fromBook);
   // 回到单词本时，停在离开前的位置
-  window.scrollTo(0,t==="book"&&bookY!=null?bookY:0);if(t==="book")arAuto()};
+  window.scrollTo(0,t==="book"&&bookY!=null?bookY:0);if(t==="book")arAuto();if(t==="type")drawTy();else{$("tyIn").blur();if(MIC.on)micStop()}};
 document.addEventListener("click",e=>{
   const g=s=>e.target.closest(s);let x;
+  if(tab==="type"&&tyClick(g))return;
   if((x=g("[data-wake]")))return wakeSet(x.dataset.wake==="1");
   if(g("#wakeBtn"))return wakeSet(!wakeOn);
   if(wakeOn&&(!WK||WK.released))wakeGet(); // 有的手机要点一下才能重新打开
   if((x=g("[data-tab]")))return showTab(x.dataset.tab);
-  if((x=g(".say")))return speak(x.dataset.say,x.dataset.l,x);
+  if((x=g(".say,.gw")))return speak(x.dataset.say,x.dataset.l,x);
   if((x=g(".t[data-w]"))){speak(x.dataset.raw||x.dataset.w,"en");openSheet(x.dataset.w,false,true,x.dataset.ph);hlFrom(x);return}
   if((x=g(".t[data-sayraw]")))return speak(x.dataset.sayraw,"en");
   if((x=g("[data-lay]"))){S.lay=x.dataset.lay;save();renderRead();return}
@@ -1746,6 +1987,10 @@ document.addEventListener("click",e=>{
   if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=1;delete S.known[x.dataset.forced];save();refresh();return}
   if((x=g("[data-unknown]"))){delete S.known[x.dataset.unknown];save();refresh();return}
   if((x=g("[data-ms]")))return setMs(x.dataset.ms,!S.book[x.dataset.ms].ms);
+  if((x=g("[data-greset]")))return grpReset(x);
+  if((x=g("[data-lz]"))&&!x.classList.contains("hide")){const t=x.textContent.replace(/^💡 /,"");x.removeAttribute("data-lz");x.innerHTML="💡 "+tapWords(t);const n=document.elementFromPoint(e.clientX,e.clientY),y=n&&n.closest(".tip .t");if(y)y.click();return}
+  if((x=g("[data-grp]")))return grpOpen(x);
+  if((x=g("[data-tip]")))return tipEdit(x.dataset.tip);
   if((x=g("[data-bm]")))return bmTap(x.dataset.bm);
   if((x=g("[data-bmgo]")))return bmGo(x.dataset.bmgo);
   if((x=g("[data-del]")))return delWord(x.dataset.del); // 单词本里的「删除」：整个删掉
@@ -1902,8 +2147,10 @@ const mergeData=d=>{
       delete L.sentZh;delete L.sentJa;const ms=!!(L.ms||v.ms),ad=Math.min(L.added||v.added||Date.now(),v.added||Date.now()),sid=L.srcId;
       Object.assign(L,v,{ms,added:ad});if(sid)L.srcId=sid;else L.inArt=1;if(L.also){L.also=L.also.filter(l=>l!==v.list);if(!L.also.length)delete L.also}}
     if(L&&v&&v.list&&L.list!==v.list&&!(L.also||[]).includes(v.list))L.also=[...(L.also||[]),v.list];
-    if(L&&v&&wNo(v)&&!wNo(L))L.no=wNo(v)} // 已有的词也记下导入里的编号，选编号范围时用
-  for(const[w,v]of Object.entries(d.book||{}))if((DM.has(w)||(v&&(v.zh||v.ja)))&&(!S.book[w]||(v.added||0)>(S.book[w].added||0)||v.ms)){const L=S.book[w];S.book[w]=Object.assign({},L,v,{ms:!!((L&&L.ms)||v.ms),added:Math.min((L&&L.added)||v.added||Date.now(),v.added||Date.now())});
+    if(L&&v&&wNo(v)&&!wNo(L))L.no=wNo(v);
+    // 记忆法、成组、加粗：已有的词也补上（自己写的 myTip、已记住、书签都不动）
+    if(L&&v){if(v.tip&&(v.tg||!L.tip))L.tip=v.tip;if(v.tg)L.tg=v.tg;if(v.zb&&v.sent===L.sent)L.zb=v.zb}} // 已有的词也记下导入里的编号，选编号范围时用
+  for(const[w,v]of Object.entries(d.book||{}))if((DM.has(w)||(v&&(v.zh||v.ja)))&&(!S.book[w]||(v.added||0)>(S.book[w].added||0)||v.ms)){const L=S.book[w];if(L&&L.zb&&!v.zb&&v.sent!==L.sent)delete L.zb;S.book[w]=Object.assign({},L,v,{ms:!!((L&&L.ms)||v.ms),added:Math.min((L&&L.added)||v.added||Date.now(),v.added||Date.now())});
     // 原来已经属于别的词表的词，导入后两边都算（不会从原来的词表里消失）
     const al=[...new Set([...((L&&L.also)||[]),...(v.also||[]),...(L&&L.list&&L.list!==v.list?[L.list]:[])])].filter(l=>l&&l!==S.book[w].list);if(al.length)S.book[w].also=al}
   (d.arts||[]).forEach(a=>{if(!a||!a.text)return;const m=S.arts.find(x=>x.text===a.text);if(!m)S.arts.push(a);else for(const kk of["zh","ja"])if(!(m[kk]&&m[kk].some(Boolean))&&a[kk]){m[kk]=a[kk];m[kk+"Src"]=a[kk+"Src"]}});S.arts.sort((a,b)=>b.at-a.at);S.arts=S.arts.slice(0,30);
