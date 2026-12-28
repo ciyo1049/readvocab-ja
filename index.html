@@ -1165,8 +1165,8 @@ const wordsMsg=r=>{const ms=r.del.filter(w=>S.book[w].ms).length;
   return (r.del.length?`\n\n単語帳から ${r.del.length} 語を削除します${ms?`（うち ${ms} 語は「覚えた」）`:""}：\n${r.del.slice(0,12).join("、")}${r.del.length>12?" …":""}`:"")+(r.keep.length?`\n\n単語リストにもある ${r.keep.length} 語は残し、文章の記録だけを消します。`:"")};
 const setKnown=w=>{const k=S.known[w],f=S.forced[w];S.known[w]=Date.now();delete S.forced[w];save();refresh();
   toastUndo(`覚えました：${w} は知っている単語`,()=>{if(k)S.known[w]=k;else delete S.known[w];if(f)S.forced[w]=f;save();refresh()})};
-const setMs=(w,on,back)=>{const v=S.book[w];if(!v)return;const old=!!v.ms;v.ms=on;save();refresh();
-  if(old!==on||back)toastUndo(on?`「${w}」を「覚えた」にしました`:`「${w}」を「まだ覚えていない」に戻しました`,()=>{if(S.book[w])S.book[w].ms=old;save();refresh();if(back)back()})};
+const setMs=(w,on,back)=>{const v=S.book[w];if(!v)return;const old=!!v.ms,omt=v.mt;v.ms=on;if(!on)delete v.mt;else if(!old||!v.mt)v.mt=Date.now();save();refresh(); // mt：标为已记住的时间
+  if(old!==on||back)toastUndo(on?`「${w}」を「覚えた」にしました`:`「${w}」を「まだ覚えていない」に戻しました`,()=>{const b=S.book[w];if(b){b.ms=old;if(omt)b.mt=omt;else delete b.mt}save();refresh();if(back)back()})};
 const delWord=w=>{const v=S.book[w],pk=PK.has(w);if(!v)return;delete S.book[w];save();refresh();
   toastUndo(`「${w}」を単語帳から削除しました`,()=>{if(!S.book[w])S.book[w]=v;if(pk){PK.add(w);savePK()}save();refresh()})};
 
@@ -1389,7 +1389,8 @@ const renderBook=()=>{bookMan();
   document.querySelector('[data-f="todo"]').textContent=`まだ覚えていない ${all.length-done}`;
   document.querySelector('[data-f="done"]').textContent=`覚えた ${done}`;
   if(!$("wlBox").hidden)renderWL();
-  let ls=all.filter(([,v])=>(filt==="all"||(filt==="done"?v.ms:!v.ms))).sort((a,b)=>b[1].added-a[1].added);
+  let ls=all.filter(([,v])=>(filt==="all"||(filt==="done"?v.ms:!v.ms))).sort((a,b)=>(filt==="done"?(b[1].mt||0)-(a[1].mt||0):0)||b[1].added-a[1].added); // 「已记住」里：最近标的在最上面
+  document.querySelector('[data-bs="time"]').textContent=filt==="done"?"覚えた順（新しい順）":"追加した順";
   // 检索：英文看单词和例句，中文看释义和例句翻译
   const q=bQ.trim().toLowerCase();
   if(q)ls=ls.filter(([w,v])=>[w,mean(w),v.sent,v.sentZh,v.sentJa,foldAcc(v.jaNote),foldAcc(w),v.aSent,v[ASK]].some(t=>t&&String(t).toLowerCase().includes(q)))
