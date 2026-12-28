@@ -97,7 +97,7 @@ body:has(#sheet.open) main{padding-bottom:65vh}
 .empty{padding:26px;border:2px dashed var(--line);border-radius:12px;color:var(--sub);text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #pkN{margin:0;align-self:center;padding:0 4px}
-#tab-book:has(#rev:not([hidden])) :is(#pickBar,#tbl,#sortBar,#bqBar){display:none}
+#tab-book:has(#rev:not([hidden])) :is(#bmBar,#pickBar,#tbl,#sortBar,#bqBar){display:none}
 #bqBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 #bq{flex:1 1 220px;min-width:0;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 #bq:focus{outline:2px solid var(--acc);outline-offset:1px}
@@ -152,6 +152,9 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 .sync.ok{color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+#bmBar{margin:0 0 10px}#bmBar button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it.bm{border-left:6px solid var(--acc)}.pill.bmk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.it.flash{animation:bmf 1.1s ease-out 2}@keyframes bmf{0%{box-shadow:0 0 0 5px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .toast.un{display:flex;align-items:center;gap:12px;width:max-content;max-width:92vw;padding:6px 6px 6px 16px;border-radius:26px}
 .toast button{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
 .toast.on button{pointer-events:auto}
@@ -245,6 +248,7 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
   <div class="seg" id="srcBar" role="group" aria-label="単語の入手元"></div>
   <div id="rngBar" hidden><span class="st" style="margin:0">番号：</span><input type="text" id="rgA" inputmode="numeric" placeholder="1" aria-label="何番から" autocomplete="off"><span class="st" style="margin:0">～</span><input type="text" id="rgB" inputmode="numeric" placeholder="1900" aria-label="何番まで" autocomplete="off"><span class="st" style="margin:0">番</span>
     <button class="b2" id="rgPrev">◀ 前の範囲</button><button class="b2" id="rgNext">次の範囲 ▶</button><button class="b2" id="rgX">番号の指定をやめる</button><span class="st" id="rgN" style="margin:0"></span></div>
+  <div class="seg" id="bmBar" role="group" aria-label="しおり" hidden></div>
   <div id="wlBox" hidden></div>
   <div id="bqBar"><input type="search" id="bq" placeholder="🔍 単語帳を検索（英語でも日本語でも）" aria-label="単語帳を検索" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b2" id="bqX" hidden>クリア</button><span class="st" id="bqN"></span></div>
   <div class="seg" id="sortBar" role="group" aria-label="並べ替え"><span class="st" style="margin:0;align-self:center">並べ替え：</span>
@@ -1329,11 +1333,13 @@ const inRng=v=>{if(!rngOn())return true;const n=wNo(v);return !!n&&(bRng.a===""|
 const inSrc=v=>(bSrc==="all"||srcKeys(v).includes(bSrc))&&inRng(v);
 const setRng=(a,b)=>{bRng={a:String(a),b:String(b)};try{localStorage.setItem(KEY+":brng",JSON.stringify(bRng))}catch(e){};arStop();renderBook()};
 const setSrc=s=>{bSrc=s;try{localStorage.setItem(KEY+":bsrc",JSON.stringify(s))}catch(e){}};
+var SRCN=new Map();
 const renderSrc=every=>{const n={all:every.length,art:0,wl:0},imp=new Map();
   every.forEach(([,v])=>srcKeys(v).forEach(k=>{if(k.startsWith("imp:")){if(!imp.has(k))imp.set(k,{n:0,name:""});const x=imp.get(k);x.n++;
     if(!x.name&&v.list===k.slice(4))x.name=impName(v)}else n[k]++})); // 名字只从这批自己的词里取
   imp.forEach(x=>{if(!x.name)x.name="インポートした単語"});
   const opts=[["all","すべて"],["art","文章の単語"],["wl","用意された単語リスト"],...[...imp].map(([k,x])=>[k,"インポート："+x.name])];
+  SRCN=new Map(opts);
   if(!opts.some(o=>o[0]===bSrc)||(bSrc!=="all"&&!(n[bSrc]||(imp.get(bSrc)||{}).n)))setSrc("all");
   $("srcBar").hidden=every.length===0;
   $("srcBar").innerHTML=`<span class="st" style="margin:0;align-self:center">入手元：</span>`+opts.map(([k,t])=>{const c=k.startsWith("imp:")?imp.get(k).n:n[k];
@@ -1348,6 +1354,25 @@ const delImp=id=>{for(const[w,v]of Object.entries(S.book)){
     else delete S.book[w];
     if(as0&&S.book[w]&&!v.list){v.sent=as0.t;v.raw=as0.raw;delete v.sentZh;delete v.sentJa;if(az0)v[SK]=az0;["aSent","aRaw","asentZh","asentJa"].forEach(k=>delete v[k])}}
   setSrc("all");save();refresh();toast("このインポート分を削除しました")};
+/* ---------- 书签：每个来源（全部／文章／每一批导入）各一个。存在单词里 v.bm={来源:放的时间}，跟着单词同步 ---------- */
+const bmAll=()=>{const m=new Map();for(const[w,v]of Object.entries(S.book))if(v.bm)for(const[k,t]of Object.entries(v.bm)){const o=m.get(k);if(!o||t>o.t)m.set(k,{w,t})}return m};
+const bmPut=(k,w,t)=>{for(const v of Object.values(S.book))if(v.bm&&k in v.bm){delete v.bm[k];if(!Object.keys(v.bm).length)delete v.bm}
+  if(w&&S.book[w])S.book[w].bm=Object.assign({},S.book[w].bm,{[k]:t||Date.now()})};
+const itemOf=w=>document.querySelector(`#book .it[data-item="${CSS.escape(w)}"]`);
+// 重画后上面多了或少了一行书签按钮，也让正在看的词留在原来的位置
+const bmDraw=w=>{const a=itemOf(w),y=a&&a.getBoundingClientRect().top;save();renderBook();const b=itemOf(w);if(a&&b){const d=b.getBoundingClientRect().top-y;if(d)window.scrollBy(0,d)}};
+const bmTap=w=>{const k=bSrc,old=bmAll().get(k);if(old&&old.w===w){bmPut(k);bmDraw(w);toastUndo(`「${w}」のしおりを外しました`,()=>{bmPut(k,w,old.t);bmDraw(w)});return}
+  bmPut(k,w);bmDraw(w);const m=`「${w}」にしおりをはさみました`;if(old)toastUndo(m,()=>{bmPut(k,old.w,old.t);bmDraw(w)});else toast(m,2500)};
+const bmBar=()=>{const m=bmAll(),ks=[...m.keys()].filter(k=>SRCN.has(k)).sort((a,b)=>(b===bSrc)-(a===bSrc)||m.get(b).t-m.get(a).t);$("bmBar").hidden=!ks.length;
+  $("bmBar").innerHTML=ks.map(k=>{const w=m.get(k).w,n=k.startsWith("imp:")?wNo(S.book[w]):0;
+    return `<button class="${k===bSrc?"b1":"b2"}" data-bmgo="${esc(k)}">🔖 しおりへ：${esc(w)}${n?`（${n}番）`:""}${k===bSrc?"":" · "+esc(SRCN.get(k).replace(/^[^：]*：/,""))}</button>`}).join("")};
+const bmGo=k=>{const o=bmAll().get(k);if(!o)return;const w=o.w,v=S.book[w];let t=w;
+  if(bSrc!==k){arStop();setSrc(k)}if(bQ){bQ="";$("bq").value=""}if(!inRng(v))setRng("","");renderBook();
+  if(!itemOf(w)){const f=filt,ord=()=>[...document.querySelectorAll("#book .it")].map(e=>e.dataset.item);const vis=new Set(ord());
+    filt="all";renderBook();const al=ord();t=al.slice(al.indexOf(w)+1).find(x=>vis.has(x));
+    if(t){filt=f;renderBook();toast(`「${w}」は今の表示にないので、次の「${t}」に移動しました`,3500)}else{t=w;toast(`「${w}」を表示するため「すべて」に切り替えました`,3500)}}
+  const el=itemOf(t);if(!el)return;if(AR&&!AR.paused)arFrom(t);el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)};
+var bmHere=null;
 const renderBook=()=>{bookMan();
   const every=Object.entries(S.book);
   $("nBook").textContent=every.length?`(${every.length})`:"";
@@ -1357,6 +1382,7 @@ const renderBook=()=>{bookMan();
   if(nos.length){const mx=Math.max(...nos);$("rgB").placeholder=String(mx);$("rgA").placeholder=String(Math.min(...nos));
     if(document.activeElement!==$("rgA"))$("rgA").value=bRng.a;if(document.activeElement!==$("rgB"))$("rgB").value=bRng.b;
     $("rgX").hidden=$("rgPrev").hidden=$("rgNext").hidden=!rngOn()}
+  bmBar();bmHere=(bmAll().get(bSrc)||{}).w;
   const all=every.filter(([,v])=>inSrc(v));const done=all.filter(([,v])=>v.ms).length; // 只算当前来源里的词
   $("rgN").textContent=rngOn()?`この範囲に ${all.length} 語`:"";
   document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
@@ -1372,10 +1398,10 @@ const renderBook=()=>{bookMan();
   const pn=PK.size;[...PK].forEach(w=>{if(!S.book[w])PK.delete(w)});if(PK.size!==pn)savePK();pkCount();if(showTbl)renderTbl();
   document.querySelectorAll("[data-bs]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.bs===bSort)));
   if(bSort!=="time"&&!q)ls.sort((a,b)=>a[0].localeCompare(b[0]));
-  const one=([w,v])=>{const as=inArt(w)&&artSentOf(w,v),az=as&&(v[ASK]||STR[sKey(as.t)]);return `<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
+  const one=([w,v])=>{const as=inArt(w)&&artSentOf(w,v),az=as&&(v[ASK]||STR[sKey(as.t)]);return `<div class="it${PK.has(w)?" in":""}${v.ms?" ms":""}${bmHere===w?" bm":""}${AR&&AR.cur===w?" reading":""}" data-item="${esc(w)}"><div class="lc"><label class="pick" title="選ぶと表に書き出せます"><input type="checkbox" data-pk="${esc(w)}" ${PK.has(w)?"checked":""} aria-label="${esc(w)} を選ぶ"></label>${sayBtn(w)}</div>
     <div><span class="w" lang="en">${esc(w)}</span>${ipa(w)}${lvTag(w)}
     <div class="mean${quiz?" hide":""}" data-reveal>${esc(mean(w))}</div>${v.ja&&v.jaNote?`<div class="jnote${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.jaNote)}</div>`:""}${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}${v.sentJa?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal>${esc(v.sentJa)}</div>`:""}${!v.sentJa&&v.sent&&!v.ja?`<div class="sent zhs${quiz?" hide":""}" lang="ja" data-reveal data-st="${esc(sKey(v.sent))}" hidden></div>`:""}${as?`<div class="asent"><div class="sent" lang="en"><span class="tg">原文</span>${sentHTML(as.t,as.raw)}</div><div class="sent zhs${quiz?" hide":""}"${STL==="ja"?' lang="ja"':""} data-reveal data-st="${esc(sKey(as.t))}"${az?"":" hidden"}>${esc(az||"")}</div></div>`:""}
-    <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
+    <div class="acts"><button class="pill" data-ms="${esc(w)}" aria-pressed="${!!v.ms}">${v.ms?"✓ 覚えた":"覚えたにする"}</button><button class="pill bmk" data-bm="${esc(w)}" aria-pressed="${bmHere===w}">${bmHere===w?"🔖 しおり（押すと外す）":"🔖 しおり"}</button><button class="pill" data-del="${esc(w)}">単語帳から削除</button></div></div>
     <div class="rc">${v.sent?`<button class="say" data-say="${esc(v.sent)}" data-l="en" aria-label="例文を読む" title="例文を読む">${ico}</button>`:`<button class="say" data-say="${esc(jaSay(mean(w)))}" data-l="ja" aria-label="日本語で読む">${ico}</button>`}${artOf(v)?`<button class="goArt" data-goart="${esc(w)}" aria-label="元の文章へ" title="この文がある文章に移動します">元の文</button>`:""}</div></div>`};
   let body="";
   if(bSort==="cat"){const G=new Map();ls.forEach(e=>{const c=catOf(e[0]);if(!G.has(c))G.set(c,[]);G.get(c).push(e)});
@@ -1719,6 +1745,8 @@ document.addEventListener("click",e=>{
   if((x=g("[data-forced]"))){S.forced[x.dataset.forced]=1;delete S.known[x.dataset.forced];save();refresh();return}
   if((x=g("[data-unknown]"))){delete S.known[x.dataset.unknown];save();refresh();return}
   if((x=g("[data-ms]")))return setMs(x.dataset.ms,!S.book[x.dataset.ms].ms);
+  if((x=g("[data-bm]")))return bmTap(x.dataset.bm);
+  if((x=g("[data-bmgo]")))return bmGo(x.dataset.bmgo);
   if((x=g("[data-del]")))return delWord(x.dataset.del); // 单词本里的「删除」：整个删掉
   if((x=g("[data-goart]")))return goArt(x.dataset.goart);
   if(g("#arBtn")||g("#arPause"))return !AR?arStart():AR.paused?arResume():arPause();
