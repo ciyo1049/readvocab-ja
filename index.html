@@ -1854,7 +1854,12 @@ const tyGHTML=K=>{const C={ng:K.r,ok:K.due+K.wait,nw:K.nw},N={ng:"✗ まだ書�
 const tySay=()=>{if(TQ&&TQ.m==="say"&&TQ.c&&!TQ.res&&TQ.i<TQ.ws.length)speak(TQ.c.ans,"en")};
 const TOUCH=matchMedia("(pointer:coarse)").matches;
 const MOB=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const tyFocus=tap=>{if((MOB||(tap===true&&TOUCH))&&TQ&&!TQ.res&&TQ.i<TQ.ws.length){$("tyIn").value=TQ.buf;$("tyIn").focus({preventScroll:true})}}; // 手机才需要输入框；电脑直接听键盘，不受输入法影响
+// 手机的隐藏输入框：字母前面垫 20 个空格，删光字母后输入框也不会变空。
+// 处理按键的途中（tyEv）不能改写输入框，也不能重复聚焦，否则 iPhone 的键盘会卡住；要改写就等按键停下来以后（tyLater）
+const TPAD=" ".repeat(20),tyLet=s=>[...s.normalize("NFKC")].filter(c=>/[\p{Script=Latin}\p{N}]/u.test(c)).join("");let tyEv=false,tyCmp=false,tyTm=0;
+const tyPut=()=>{const e=$("tyIn");clearTimeout(tyTm);if(!TQ||tyCmp)return;if(tyLet(e.value)!==TQ.buf||e.value.search(/\S|$/)<10){e.value=TPAD+TQ.buf;try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}};
+const tyLater=()=>{clearTimeout(tyTm);tyTm=setTimeout(()=>{if(TQ&&!TQ.res&&document.activeElement===$("tyIn"))tyPut()},tyLet($("tyIn").value)!==TQ.buf?60:700)};
+const tyFocus=tap=>{if((MOB||(tap===true&&TOUCH))&&TQ&&!TQ.res&&TQ.i<TQ.ws.length){if(!tyEv)tyPut();if(document.activeElement!==$("tyIn"))$("tyIn").focus({preventScroll:true})}}; // 手机才需要输入框；电脑直接听键盘，不受输入法影响
 const tyLen=()=>[...TQ.c.ans].filter(isLt).length;
 const tySlots=(a,cls)=>{let n=0;const b=[...TQ.buf];
   return a.split(/(\s+)/).map(x=>/^\s*$/.test(x)?x:`<span class="tyW ${cls||""}">`+[...x].map(c=>{if(!isLt(c))return`<u>${esc(c)}</u>`;const i=n++;
@@ -1899,9 +1904,11 @@ const tyCheck=()=>{if(!TQ||TQ.res)return;const a=tyNorm(TQ.c.ans),b=tyNorm(TQ.bu
 const tyNext=()=>{TQ.i++;TQ.buf="";TQ.hint=0;TQ.res=null;TQ.why="";TQ.c=null;TQ.sel=0;TQ.peek=false;MIC.skip=MIC.len;MIC.heard="";if($("sheet").classList.contains("open"))closeSheet();drawTy();const c=TQ.c;if(kNext())setTimeout(()=>{if(TQ&&TQ.c===c&&tab==="type")tySay()},200);else tySay()};
 const tyHint=()=>{const A=[...TQ.c.ans].filter(isLt);let k=0;const b=[...TQ.buf];while(k<b.length&&tyNorm(b[k])===tyNorm(A[k]))k++; // 保留前面对的，再给下一个字母
   if(k<A.length){TQ.buf=A.slice(0,k+1).join("").toLowerCase();TQ.hint=k+1}if([...TQ.buf].length>=tyLen())TQ.sel=0;drawTy()};
-const tyType=s=>{const kn=TQ.buf.length;if(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(s))toast("英語キーボードに切り替えてください",2500);TQ.buf=[...s.normalize("NFKC")].filter(c=>/[\p{Script=Latin}\p{N}]/u.test(c)).slice(0,tyLen()).join("");if(TQ.buf.length!==kn)kClick(TQ.buf.length<kn);TQ.sel=0;drawTy()};
-$("tyIn").addEventListener("input",e=>{if(!TQ||TQ.res||e.isComposing)return;tyType(e.target.value)});
-$("tyIn").addEventListener("compositionend",e=>{if(TQ&&!TQ.res)tyType(e.target.value)});
+const tyType=s=>{const kn=TQ.buf.length;if(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(s))toast("英語キーボードに切り替えてください",2500);const kb=TQ.buf;TQ.buf=[...tyLet(s)].slice(0,tyLen()).join("");if(TQ.buf===kb){tySel(0);micUI();return}if(TQ.buf.length!==kn)kClick(TQ.buf.length<kn);TQ.sel=0;drawTy()};
+const tyInput=s=>{tyEv=true;try{tyType(s)}finally{tyEv=false}tyLater()};
+$("tyIn").addEventListener("input",e=>{if(!TQ||TQ.res||e.isComposing)return;tyInput(e.target.value)});
+$("tyIn").addEventListener("compositionstart",()=>{tyCmp=true;clearTimeout(tyTm)});$("tyIn").addEventListener("blur",()=>{tyCmp=false});
+$("tyIn").addEventListener("compositionend",e=>{tyCmp=false;if(TQ&&!TQ.res)tyInput(e.target.value)});
 document.addEventListener("keydown",e=>{if(tab!=="type"||!TQ||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!$("tipDlg").hidden)return;const t=e.target;
   if(/^(TEXTAREA|SELECT)$/.test(t.tagName))return;
   if(e.key===" "){e.preventDefault();if(t.tagName==="BUTTON")t.blur();tySel((TQ.sel||0)+(e.shiftKey?-1:1));return}
