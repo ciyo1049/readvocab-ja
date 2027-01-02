@@ -145,6 +145,7 @@ body:has(.fbar:not([hidden])) main{padding-bottom:90px}
 .cardq .mean{font-size:18px;margin:14px 0;min-height:30px}
 .cardq .sent{font-size:16px}
 .cardq .btns{justify-content:center}
+.rUn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}.rUn span{min-width:0;overflow-wrap:anywhere}
 .form{display:grid;gap:10px;max-width:420px}
 .form input{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
 .err{color:#c62828;font-size:14px;min-height:20px}
@@ -863,7 +864,7 @@ const save=()=>{saveLocal();if(syncPush)syncPush()};
 const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.remove("un");t.style.bottom="";t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||1800)};
 // 带「撤销」按钮的提示（7 秒）：不小心点错时可以恢复
 const toastUndo=(m,undo)=>{toast(m,7000);const t=$("toast"),b=document.createElement("button"),sh=$("sheet");b.type="button";b.textContent="元に戻す";t.classList.add("un");t.append(b);
-  if(sh.classList.contains("open"))t.style.bottom=sh.offsetHeight+12+"px"; // 不挡住单词卡
+  let bt=sh.classList.contains("open")?sh.offsetHeight+12:0;document.querySelectorAll(".fbar,#noteFab,#noteBar").forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.top<innerHeight)bt=Math.max(bt,innerHeight-r.top+10)});if(bt)t.style.bottom=bt+"px"; // 不挡住单词卡和底部的浮动条
   b.onclick=e=>{e.stopPropagation();b.remove();t.classList.remove("on");clearTimeout(toast.h);undo()}};
 
 /* ---------- 词形还原 ---------- */
@@ -1210,7 +1211,8 @@ const wordsMsg=r=>{const ms=r.del.filter(w=>S.book[w].ms).length;
 const setKnown=w=>{const k=S.known[w],f=S.forced[w];S.known[w]=Date.now();delete S.forced[w];save();refresh();
   toastUndo(`覚えました：${w} は知っている単語`,()=>{if(k)S.known[w]=k;else delete S.known[w];if(f)S.forced[w]=f;save();refresh()})};
 const setMs=(w,on,back)=>{const v=S.book[w];if(!v)return;const old=!!v.ms,omt=v.mt;v.ms=on;if(!on)delete v.mt;else if(!old||!v.mt)v.mt=Date.now();save();refresh(); // mt：标为已记住的时间
-  if(old!==on||back)toastUndo(on?`「${w}」を「覚えた」にしました`:`「${w}」を「まだ覚えていない」に戻しました`,()=>{const b=S.book[w];if(b){b.ms=old;if(omt)b.mt=omt;else delete b.mt}save();refresh();if(back)back()})};
+  const m=on?`「${w}」を「覚えた」にしました`:`「${w}」を「まだ覚えていない」に戻しました`,un=()=>{const b=S.book[w];if(b){b.ms=old;if(omt)b.mt=omt;else delete b.mt}save();refresh();if(back)back()};
+  if(back&&RQ)RQ.un={m,un};else if(old!==on||back)toastUndo(m,un)}; // 复习中：撤销按钮放在卡片里，不浮在屏幕上挡按钮
 const delWord=w=>{const v=S.book[w],pk=PK.has(w);if(!v)return;delete S.book[w];save();refresh();
   toastUndo(`「${w}」を単語帳から削除しました`,()=>{if(!S.book[w])S.book[w]=v;if(pk){PK.add(w);savePK()}save();refresh()})};
 
@@ -1741,15 +1743,16 @@ const startReview=()=>{arStop();
   for(let i=ws.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}
   RQ={ws:ws.slice(0,10),i:0,ok:0,show:false};$("book").hidden=true;$("rev").hidden=false;drawRev();
 };
+const revUn=()=>RQ.un?`<div class="rUn"><span>${esc(RQ.un.m)}</span><button class="b2" id="rUndo">元に戻す</button></div>`:"";
 const drawRev=()=>{
   const el=$("rev");
-  if(RQ.i>=RQ.ws.length){el.innerHTML=`<div class="cardq"><div class="w">復習が終わりました</div><p class="mean">${RQ.ws.length} 語のうち ${RQ.ok} 語を「覚えた」にしました。</p><div class="btns"><button class="b1" id="again">もう1回</button><button class="b2" id="endRev">単語帳に戻る</button></div></div>`;return}
+  if(RQ.i>=RQ.ws.length){el.innerHTML=`<div class="cardq"><div class="w">復習が終わりました</div><p class="mean">${RQ.ws.length} 語のうち ${RQ.ok} 語を「覚えた」にしました。</p><div class="btns"><button class="b1" id="again">もう1回</button><button class="b2" id="endRev">単語帳に戻る</button></div>${revUn()}</div>`;return}
   const w=RQ.ws[RQ.i],v=S.book[w]||{};
   el.innerHTML=`<p class="st" style="text-align:center">${RQ.i+1} / ${RQ.ws.length} 語目 · 意味を考えてから「答えを見る」を押してください</p>
   <div class="cardq"><div class="w" lang="en">${esc(w)}</div><div>${ipa(w)}</div><div style="display:flex;justify-content:center;margin:10px 0">${sayBtn(w)}</div>
   ${v.sent?`<div class="sent" lang="en">${sentHTML(v.sent,v.raw||w)}</div>`:""}
   <div class="mean">${RQ.show?esc(mean(w)):""}</div>${RQ.show&&noteOf(v)?`<div class="jnote" lang="ja">${esc(noteOf(v))}</div>`:""}${RQ.show?tipHTML(w,false):""}${RQ.show&&v.sentJa?`<div class="sent" lang="ja">${esc(v.sentJa)}</div>`:""}
-  <div class="btns">${RQ.show?`<button class="b1" id="rOk">覚えた</button><button class="b2" id="rNo">まだ覚えていない</button>`:`<button class="b1" id="rShow">答えを見る</button>`}<button class="b2" id="endRev">終わる</button></div></div>`;
+  <div class="btns">${RQ.show?`<button class="b1" id="rOk">覚えた</button><button class="b2" id="rNo">まだ覚えていない</button>`:`<button class="b1" id="rShow">答えを見る</button>`}<button class="b2" id="endRev">終わる</button></div>${revUn()}</div>`;
   if(!RQ.show)speak(w,"en");
 };
 
@@ -2051,7 +2054,8 @@ document.addEventListener("click",e=>{
   if(g("#rShow")){RQ.show=true;drawRev();return}
   if(g("#rOk")){const Q=RQ,i=Q.i;setMs(Q.ws[i],true,()=>{if(RQ!==Q)return;Q.ok--;if(Q.i===i+1){Q.i=i;Q.show=true}drawRev()}); // 撤销：回到刚才那张卡
     Q.ok++;Q.i++;Q.show=false;drawRev();return}
-  if(g("#rNo")){RQ.i++;RQ.show=false;drawRev();return}
+  if(g("#rUndo")){const u=RQ.un;RQ.un=null;u.un();return}
+  if(g("#rNo")){RQ.un=null;RQ.i++;RQ.show=false;drawRev();return}
   if(g("#again"))return startReview();
   if(g("#endRev")){RQ=null;$("rev").hidden=true;$("book").hidden=false;renderBook();return}
   if($("sheet").classList.contains("open")&&!g("#sheet"))closeSheet();
